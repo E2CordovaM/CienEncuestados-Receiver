@@ -27,6 +27,7 @@ body.t2 #stage{background:#000!important}
 .P{z-index:3;width:40px;text-align:center}
 .sk{width:44px;height:52px;top:502px;object-fit:contain;background:#000;z-index:3;display:none}
 #bigx,#poster{left:410px;top:255px;width:460px;height:220px;object-fit:contain;background:#000;display:none}
+#bigx{width:463px}
 #poster{z-index:6}#bigx{z-index:7}
 #qtxt:empty{display:none}
 #qtxt{left:0;top:672px;width:1280px;height:40px;text-align:center;font-size:26px;color:#fff;background:rgba(0,0,0,.6);z-index:4}
@@ -102,7 +103,7 @@ addEventListener('resize',fit);fit();
 function build(n){
   const R=$('rows');R.innerHTML='';
   for(let i=0;i<n&&i<6;i++)R.insertAdjacentHTML('beforeend',
-    `<div class="lb L" style="left:412px;top:${Y[i]}px;width:459px">${i+1} ${'_ '.repeat(13).trim()}</div>`+
+    `<div class="lb L" style="left:412px;top:${Y[i]}px;width:459px">${i+1} ${'_ '.repeat(12).trim()}</div>`+
     `<div class="lb A" style="left:${443+DX}px;top:${Y[i]}px"></div>`+
     `<div class="lb P" style="left:832px;top:${YP[i]}px">_ _</div>`);
 }
