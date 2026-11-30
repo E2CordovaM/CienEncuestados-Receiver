@@ -49,7 +49,7 @@ const NS='urn:x-cast:com.example.gamenightcast',$=i=>document.getElementById(i);
 ['BoardON','FamOFF','FamON1','FamON2','Game','GameX2','GameX3','Logo','Strike'].forEach(n=>{new Image().src='Img_'+n+'.png'});
 // Sonidos. MODO_AUDIO: 'webaudio' (se decodifican al inicio) o 'element' (elementos <audio> precargados).
 // Si suenan trabados, cambia el modo, sube el archivo a GitHub y prueba de nuevo.
-const MODO_AUDIO='webaudio';
+const MODO_AUDIO='element';
 const SND_EXT='mp3';   // 'wav' o 'mp3' (los mp3 ligeros van en la carpeta sonidos)
 const NAMES=['Buzzer','Correct','NewGame','RoundWin','Strike','Repeated'];
 const srcOf=n=>'Snd_'+n+'.'+SND_EXT;
