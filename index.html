@@ -49,7 +49,7 @@ const NS='urn:x-cast:com.example.gamenightcast',$=i=>document.getElementById(i);
 // Sonidos con Web Audio: se descargan y decodifican al inicio (mas fiable en Chromecast)
 const B={};let ac=null;
 try{ac=new(window.AudioContext||window.webkitAudioContext)();
-  ['Buzzer','Correct','NewGame','RoundWin','Strike'].forEach(n=>fetch('Snd_'+n+'.wav')
+  ['Buzzer','Correct','NewGame','RoundWin','Strike','Repeated'].forEach(n=>fetch('Snd_'+n+'.wav')
     .then(r=>r.arrayBuffer()).then(x=>ac.decodeAudioData(x)).then(d=>{B[n]=d;console.log('snd ok',n)})
     .catch(e=>console.log('snd error',n,e)))}catch(e){console.log('audio error',e)}
 function snd(n){try{
@@ -58,8 +58,9 @@ function snd(n){try{
 // Fuente: prueba varios nombres de archivo posibles
 (async()=>{for(const f of ['LEDBoard-7.ttf','LED Board-7.ttf','LED_Board-7.ttf','LED-Board-7.ttf','led_board-7.ttf','LEDBoard-7.TTF','LED Board-7.TTF']){
   try{const ff=new FontFace('LEDBoard','url("'+encodeURI(f)+'")');await ff.load();document.fonts.add(ff);console.log('font ok',f);break}catch(e){}}})();
+const DX=-8;   // mueve las respuestas: negativo = izquierda, positivo = derecha (en pixeles)
 const Y=[263,299,335,371,407,443],YP=[263,299,335,371,407,446];
-let cur=null,prev=null,key=null,lastEv=null,blink=0,win=null,xT=null;
+let cur=null,prev=null,key=null,lastEv=null,lastSnd=null,blink=0,win=null,xT=null;
 
 function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);
   $('stage').style.transform=`translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`}
@@ -69,7 +70,7 @@ function build(n){
   const R=$('rows');R.innerHTML='';
   for(let i=0;i<n&&i<6;i++)R.insertAdjacentHTML('beforeend',
     `<div class="lb L" style="left:412px;top:${Y[i]}px;width:459px">${i+1} ${'. '.repeat(19).trim()}</div>`+
-    `<div class="lb A" style="left:443px;top:${Y[i]}px"></div>`+
+    `<div class="lb A" style="left:${443+DX}px;top:${Y[i]}px"></div>`+
     `<div class="lb P" style="left:832px;top:${YP[i]}px"></div>`);
 }
 function setRows(ans){
@@ -77,7 +78,7 @@ function setRows(ans){
   ans.slice(0,6).forEach((a,i)=>{
     const A=R.children[3*i+1],P=R.children[3*i+2];if(!A)return;
     const on=A.dataset.r==='1';
-    if(a.r&&!on){A.dataset.r='1';A.textContent=a.t;A.style.width='420px';P.textContent=a.p;
+    if(a.r&&!on){A.dataset.r='1';A.textContent=a.t;A.style.width=(420-DX)+'px';P.textContent=a.p;
       setTimeout(()=>{P.style.visibility='visible'},350)}
     if(!a.r&&on){A.dataset.r='0';A.classList.add('nt');A.style.width='0';A.textContent='';
       P.style.visibility='hidden';P.textContent='';void A.offsetWidth;A.classList.remove('nt')}
@@ -142,6 +143,8 @@ function render(s){
   }
   if(lastEv===null)lastEv=s.ev?s.ev.n:0;
   else if(s.ev&&s.ev.n!==lastEv){lastEv=s.ev.n;if(s.ev.k==='strike')flashX()}
+  if(lastSnd===null)lastSnd=s.snd?s.snd.n:0;
+  else if(s.snd&&s.snd.n!==lastSnd){lastSnd=s.snd.n;if(s.snd.k==='repeated')snd('Repeated')}
   draw();
 }
 
@@ -156,6 +159,7 @@ if(location.hash==='#demo'){            // vista previa en el navegador
     if(e.key==='x'){d.strikes=(d.strikes%3)+1;d.ev={n:Date.now(),k:'strike',c:d.strikes}}
     if(e.key==='c')d.curtain=!d.curtain;
     if(e.key==='t')d.turn=(d.turn+1)%4;
+    if(e.key==='r')d.snd={n:Date.now(),k:'repeated'};
     if(e.key==='m')d.mult=(d.mult%3)+1;
     if(e.key==='g'){d.phase=d.phase==='IDLE'?'WAIT_TURN':'IDLE';d.show=d.phase!=='IDLE';d.ans.forEach(a=>a.r=false);d.bank=0}
     if(e.key==='w'){d.phase='WON';d.t1.pts+=d.bank;d.turn=1}
