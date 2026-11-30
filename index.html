@@ -14,6 +14,10 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 #logo{left:531px;top:12px;width:194px;height:103px;object-fit:contain;z-index:5}
 .fam{width:330px;height:450px;top:-10px;object-fit:contain;z-index:1}
 .hid{visibility:hidden}
+/* Prueba de rendimiento: ver const TEST_IMG */
+body.t1 .fam{display:none!important}
+body.t2 .fam,body.t2 #logo,body.t2 .sk,body.t2 #bigx,body.t2 #poster{display:none!important}
+body.t2 #stage{background:#000!important}
 #n1,#n2{top:52px;width:224px;height:80px;font-size:19px;z-index:2}
 #n1{left:61px}#n2{left:995px}
 #s1,#s2{top:354px;width:110px;font-size:24px;z-index:2}
@@ -54,6 +58,9 @@ const NS='urn:x-cast:com.example.gamenightcast',$=i=>document.getElementById(i);
 ['BoardON','FamOFF','FamON1','FamON2','Game','GameX2','GameX3','Logo','Strike'].forEach(n=>{new Image().src='Img_'+n+'.png'});
 // Sonidos. MODO_AUDIO: 'webaudio' (se decodifican al inicio) o 'element' (elementos <audio> precargados).
 // Si suenan trabados, cambia el modo, sube el archivo a GitHub y prueba de nuevo.
+// PRUEBA DE RENDIMIENTO: 0 = todo normal, 1 = sin las imágenes de las familias, 2 = sin ninguna imagen ni fondo
+const TEST_IMG=1;
+document.body.classList.add('t'+TEST_IMG);
 const MODO_AUDIO='webaudio';
 const SND_EXT='wav';   // 'wav' o 'mp3' (los mp3 ligeros van en la carpeta sonidos)
 const NAMES=['Buzzer','Correct','NewGame','RoundWin','Strike','Repeated'];
