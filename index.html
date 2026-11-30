@@ -24,7 +24,7 @@ body.t2 #stage{background:#000!important}
 #s1{left:120px}#s2{left:1054px}
 #bank{left:573px;top:157px;width:134px;font-size:32px;z-index:2}
 .L{z-index:1}.A{z-index:2;width:0;transition:width .35s steps(21)}.A.nt{transition:none}
-.P{z-index:3;width:40px;text-align:center;visibility:hidden}
+.P{z-index:3;width:40px;text-align:center}
 .sk{width:44px;height:52px;top:502px;object-fit:contain;background:#000;z-index:3;display:none}
 #bigx,#poster{left:410px;top:255px;width:460px;height:220px;object-fit:contain;background:#000;display:none}
 #poster{z-index:6}#bigx{z-index:7}
@@ -32,8 +32,8 @@ body.t2 #stage{background:#000!important}
 #qtxt{left:0;top:672px;width:1280px;height:40px;text-align:center;font-size:26px;color:#fff;background:rgba(0,0,0,.6);z-index:4}
 #curtain{left:0;top:0;width:1280px;height:720px;z-index:10;background:#000 url(Img_Logo.png) center/contain no-repeat;transition:transform .8s linear}
 #curtain.up{transform:translateY(-100%)}
-#final{left:0;top:0;width:1280px;height:720px;z-index:20;background:#000;display:none;align-items:center;justify-content:center;text-align:center}
-#ftxt{font-size:84px;line-height:1.35;color:#ff0;white-space:pre-line;padding:0 40px}
+#final{left:410px;top:255px;width:460px;height:220px;z-index:8;background:#000;display:none;align-items:center;justify-content:center;text-align:center}
+#ftxt{font-size:38px;line-height:1.4;color:#ff0;white-space:pre-line;padding:0 10px}
 </style></head><body>
 <div id="stage">
  <img class="a fam" id="f1" style="left:9px" src="Img_FamOFF.png">
@@ -102,19 +102,19 @@ addEventListener('resize',fit);fit();
 function build(n){
   const R=$('rows');R.innerHTML='';
   for(let i=0;i<n&&i<6;i++)R.insertAdjacentHTML('beforeend',
-    `<div class="lb L" style="left:412px;top:${Y[i]}px;width:459px">${i+1} ${'. '.repeat(19).trim()}</div>`+
+    `<div class="lb L" style="left:412px;top:${Y[i]}px;width:459px">${i+1} ${'_ '.repeat(19).trim()}</div>`+
     `<div class="lb A" style="left:${443+DX}px;top:${Y[i]}px"></div>`+
-    `<div class="lb P" style="left:832px;top:${YP[i]}px"></div>`);
+    `<div class="lb P" style="left:832px;top:${YP[i]}px">_ _</div>`);
 }
 function setRows(ans){
   const R=$('rows');
   ans.slice(0,6).forEach((a,i)=>{
     const A=R.children[3*i+1],P=R.children[3*i+2];if(!A)return;
     const on=A.dataset.r==='1';
-    if(a.r&&!on){A.dataset.r='1';A.textContent=a.t;A.style.width=(420-DX)+'px';P.textContent=a.p;
-      setTimeout(()=>{P.style.visibility='visible'},350)}
+    if(a.r&&!on){A.dataset.r='1';A.textContent=a.t;A.style.width=(420-DX)+'px';
+      setTimeout(()=>{if(A.dataset.r==='1')P.textContent=a.p},350)}
     if(!a.r&&on){A.dataset.r='0';A.classList.add('nt');A.style.width='0';A.textContent='';
-      P.style.visibility='hidden';P.textContent='';void A.offsetWidth;A.classList.remove('nt')}
+      P.textContent='_ _';void A.offsetWidth;A.classList.remove('nt')}
   });
 }
 function poster(m){
@@ -153,21 +153,25 @@ function draw(){
     const n=$('n'+k),p=$('s'+k),hide=off&&win.t===k;
     st(n,t.name||'');st(p,pts);
     n.style.color=p.style.color=on?'#ff0':'#808080';
+    const fh=s.fin>0&&!finOn()&&(s.fin===k||s.fin===3);
     n.style.visibility=p.style.visibility=hide?'hidden':'visible';
+    if(fh)p.style.visibility='hidden';
     setFam(k,on?(blink?2:1):0);
   });
+  {const t=$('ftxt');if(t)t.style.visibility=finOn()?'visible':'hidden'}
   const b=$('bank');
   b.style.display=s.show?'flex':'none';
   st(b,win&&win.done?0:(s.bank||0));
   b.style.visibility=off?'hidden':'visible';
 }
 setInterval(()=>{blink^=1;draw()},250);
-// Pantalla final: texto parpadeando (medio segundo visible, medio segundo apagado)
-let fOn=1;
-setInterval(()=>{fOn^=1;const t=$('ftxt');if(t)t.style.visibility=fOn?'visible':'hidden'},500);
-function final(s){
+// Pantalla final: el texto y el puntaje del ganador parpadean 3 s (medio segundo encendido / apagado) y luego quedan fijos
+let finT0=0;
+function finOn(){return !finT0||Date.now()-finT0>=3000||Math.floor((Date.now()-finT0)/500)%2===0}
+function final(s,P){
   const f=s.fin||0,F=$('final');
-  if(!f){F.style.display='none';return}
+  if(!f){F.style.display='none';finT0=0;return}
+  if(P&&!(P.fin>0))finT0=Date.now();      // empieza ahora (si solo se reconectó la TV, queda fijo)
   const n=k=>((s['t'+k]||{}).name||'');
   st($('ftxt'),f===3?(n(1)+' y '+n(2)+'\n¡Empate!'):(n(f)+'\n¡Ganador!'));
   F.style.display='flex';
@@ -183,7 +187,7 @@ function render(s){
   {const qt=$('qtxt'),tx=s.qShow&&s.show?(s.q||''):'';st(qt,tx);qt.style.display=tx?'block':'none'}
   if(!k3)for(let i=0;i<3;i++)$('k'+i).style.display=i<(s.strikes||0)?'block':'none';
   if(s.phase!=='WON')win=null;
-  final(s);
+  final(s,P);
   if(P){
     if(!P.fin&&s.fin)snd('RoundWin');
     if(P.phase==='IDLE'&&s.phase==='WAIT_TURN'){snd('NewGame');poster(s.mult)}
