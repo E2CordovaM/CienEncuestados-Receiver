@@ -1,104 +1,145 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>100 Mexicanos Dijeron</title>
 <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <style>
+/* >>> Cambia SOLO el nombre del archivo de la fuente si el tuyo se llama distinto <<< */
+@font-face{font-family:'LEDBoard';src:local('LED Board-7'),url('LEDBoard-7.ttf') format('truetype')}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'VT323','Courier New',monospace;color:#ffe600}
-#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
-.team{position:absolute;top:30px;width:440px;height:210px;border:16px dotted #555;background:#000;display:flex;align-items:center;justify-content:center;font-size:84px;color:#777}
-.team.on{color:#ffe600;animation:bulb .5s steps(1) infinite alternate}
-@keyframes bulb{from{border-color:#fff7c0}to{border-color:#9c8f4a}}
-.pole{position:absolute;top:240px;width:30px;height:290px;background:#d8d2a0}
-.score{position:absolute;top:520px;width:230px;height:130px;border:8px double #e8e2b0;background:#000;display:flex;align-items:center;justify-content:center;font-size:96px;color:#777}
-.on+.pole+.score{color:#ffe600}
-#arch{position:absolute;left:700px;top:190px;width:520px;height:160px;background:#000;border:14px solid #a00;border-bottom:0;border-radius:260px 260px 0 0/160px 160px 0 0;text-align:center;font-size:110px;padding-top:50px}
-#board{position:absolute;left:560px;top:330px;width:800px;height:560px;background:#a00;padding:28px}
-#rows{background:#000;height:390px;padding:16px 36px;font-size:54px;line-height:54px}
-.row{display:flex;height:54px;margin-bottom:0}
-.n{width:56px}.t{flex:1;overflow:hidden;white-space:nowrap}.p{width:90px;text-align:right}
-.t:empty::before{content:'. . . . . . . . . . . . . . . . . . . . . . . .';letter-spacing:2px}
-.r .t,.r .p{animation:rev .6s steps(12)}
-@keyframes rev{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-#strk{height:100px;margin-top:16px;display:flex;justify-content:center;gap:14px;align-items:center}
-.x{width:74px;height:74px;background:#d00;border:4px solid #f77;border-radius:12px;color:#fff;font:bold 60px/66px Arial;text-align:center}
-#qtxt{position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:60px;color:#fff}
-#poster{position:absolute;left:615px;top:383px;width:690px;height:330px;object-fit:contain;display:none;z-index:4}
-#bigx{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:bold 520px Arial;color:#e00;text-shadow:0 0 60px #f00;background:rgba(0,0,0,.55);z-index:5}
-#curtain{position:absolute;inset:0;background:#000;z-index:10;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:transform 1.4s ease-in-out;text-align:center}
-#curtain.up{transform:translateY(-101%)}
-#curtain img{max-width:100%;max-height:100%;object-fit:contain}
-#curtain h1{font:bold 150px Arial;margin:0;color:#fff;text-shadow:0 0 30px #ffe600}
-#curtain h1 b{color:#ffe600}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;
+  background:#000 url(Img_BoardON.png) center/contain no-repeat;font-family:'LEDBoard','Courier New',monospace;color:#ff0}
+.a{position:absolute}
+.lb{position:absolute;background:#000;color:#ff0;font-size:19px;line-height:25px;height:25px;white-space:nowrap;overflow:hidden}
+.c{display:flex;align-items:center;justify-content:center;height:62px;line-height:normal}
+#logo{left:531px;top:12px;width:194px;height:103px;object-fit:contain;z-index:5}
+.fam{width:330px;height:450px;top:-10px;object-fit:contain;z-index:1}
+#n1,#n2{top:52px;width:224px;height:80px;font-size:19px;z-index:2}
+#n1{left:61px}#n2{left:995px}
+#s1,#s2{top:354px;width:110px;font-size:24px;z-index:2}
+#s1{left:120px}#s2{left:1054px}
+#bank{left:573px;top:157px;width:134px;font-size:32px;z-index:2}
+.L{z-index:1}.A{z-index:2;width:0;transition:width .35s steps(21)}.A.nt{transition:none}
+.P{z-index:3;width:40px;text-align:center;visibility:hidden}
+.sk{width:44px;height:52px;top:502px;object-fit:contain;background:#000;z-index:3;display:none}
+#bigx,#poster{left:410px;top:255px;width:460px;height:220px;object-fit:contain;background:#000;display:none}
+#poster{z-index:6}#bigx{z-index:7}
+#qtxt{left:0;top:672px;width:1280px;height:40px;text-align:center;font-size:26px;color:#fff;background:rgba(0,0,0,.6);z-index:4}
+#curtain{left:0;top:0;width:1280px;height:720px;z-index:10;background:#000 url(Img_Logo.png) center/contain no-repeat;transition:transform .8s linear}
+#curtain.up{transform:translateY(-100%)}
 </style></head><body>
 <div id="stage">
- <div class="team" id="team1" style="left:40px"><span id="n1"></span></div><div class="pole" style="left:225px"></div><div class="score" id="s1" style="left:125px">0</div>
- <div class="team" id="team2" style="right:40px;left:auto"><span id="n2"></span></div><div class="pole" style="right:225px"></div><div class="score" id="s2" style="right:125px;left:auto">0</div>
- <div id="arch"><span id="bank"></span></div>
- <div id="board"><div id="rows"></div><div id="strk"></div></div>
- <div id="qtxt"></div>
- <img id="poster" alt="">
- <div id="bigx"></div>
- <div id="curtain"><img src="Img_Logo.png" alt="" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none'"><h1>100 <b>MEXICANOS</b> DIJERON</h1></div>
+ <img class="a fam" id="f1" style="left:9px" src="Img_FamOFF.png">
+ <img class="a fam" id="f2" style="left:943px" src="Img_FamOFF.png">
+ <div class="lb c" id="n1"></div><div class="lb c" id="n2"></div>
+ <div class="lb c" id="s1"></div><div class="lb c" id="s2"></div>
+ <div class="lb c" id="bank"></div>
+ <img class="a" id="logo" src="Img_Logo.png">
+ <div class="a" id="rows"></div>
+ <img class="a sk" id="k0" style="left:567px" src="Img_Strike.png">
+ <img class="a sk" id="k1" style="left:615px" src="Img_Strike.png">
+ <img class="a sk" id="k2" style="left:663px" src="Img_Strike.png">
+ <img class="a" id="poster" alt="">
+ <img class="a" id="bigx" src="Img_Strike.png">
+ <div class="a" id="qtxt"></div>
+ <div class="a" id="curtain"></div>
 </div>
 <script>
 const NS='urn:x-cast:com.example.gamenightcast',$=i=>document.getElementById(i);
-let key=null,lastEv=null,prev=null;
+['BoardON','FamOFF','FamON1','FamON2','Game','GameX2','GameX3','Logo','Strike'].forEach(n=>{new Image().src='Img_'+n+'.png'});
 const S={};['Buzzer','Correct','NewGame','RoundWin','Strike'].forEach(n=>{S[n]=new Audio('Snd_'+n+'.wav')});
 function snd(n){try{const a=S[n];a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
+const Y=[263,299,335,371,407,443],YP=[263,299,335,371,407,446];
+let cur=null,prev=null,key=null,lastEv=null,blink=0,win=null,xT=null;
+
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);
+  $('stage').style.transform=`translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`}
+addEventListener('resize',fit);fit();
+
+function build(n){
+  const R=$('rows');R.innerHTML='';
+  for(let i=0;i<n&&i<6;i++)R.insertAdjacentHTML('beforeend',
+    `<div class="lb L" style="left:412px;top:${Y[i]}px;width:459px">${i+1} ${'. '.repeat(19).trim()}</div>`+
+    `<div class="lb A" style="left:443px;top:${Y[i]}px"></div>`+
+    `<div class="lb P" style="left:832px;top:${YP[i]}px"></div>`);
+}
+function setRows(ans){
+  const R=$('rows');
+  ans.slice(0,6).forEach((a,i)=>{
+    const A=R.children[3*i+1],P=R.children[3*i+2];if(!A)return;
+    const on=A.dataset.r==='1';
+    if(a.r&&!on){A.dataset.r='1';A.textContent=a.t;A.style.width='420px';P.textContent=a.p;
+      setTimeout(()=>{P.style.visibility='visible'},350)}
+    if(!a.r&&on){A.dataset.r='0';A.classList.add('nt');A.style.width='0';A.textContent='';
+      P.style.visibility='hidden';P.textContent='';void A.offsetWidth;A.classList.remove('nt')}
+  });
+}
 function poster(m){
   const p=$('poster');p.src=['','Img_Game.png','Img_GameX2.png','Img_GameX3.png'][m||1];
   p.style.display='block';$('rows').style.visibility='hidden';
   setTimeout(()=>{p.style.display='none';$('rows').style.visibility='visible'},3200);
 }
-function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`}
-addEventListener('resize',fit);fit();
+function flashX(){
+  snd('Strike');const b=$('bigx');b.style.display='block';clearTimeout(xT);
+  xT=setTimeout(()=>{b.style.display='none'},1500);
+}
+function startWin(w){          // parpadeo del banco y del ganador (10 x 500 ms), luego se "cobra"
+  w.started=true;
+  const iv=setInterval(()=>{
+    if(win!==w){clearInterval(iv);return}
+    w.n++;if(w.n>=10){w.done=true;clearInterval(iv)}
+    draw();
+  },500);
+}
+function setSrc(id,v){const e=$(id);if(e.getAttribute('src')!==v)e.setAttribute('src',v)}
+
+function draw(){
+  const s=cur;if(!s)return;
+  const off=win&&win.started&&!win.done&&win.n%2===1;
+  [1,2].forEach(k=>{
+    const t=s['t'+k]||{},on=s.turn===k||s.turn===3;
+    let pts=t.pts??0;if(win&&win.t===k&&!win.done)pts=win.old;
+    const n=$('n'+k),p=$('s'+k),hide=off&&win.t===k;
+    n.textContent=t.name||'';p.textContent=pts;
+    n.style.color=p.style.color=on?'#ff0':'#808080';
+    n.style.visibility=p.style.visibility=hide?'hidden':'visible';
+    setSrc('f'+k,'Img_'+(on?(blink?'FamON2':'FamON1'):'FamOFF')+'.png');
+  });
+  const b=$('bank');
+  b.style.display=s.show?'flex':'none';
+  b.textContent=win&&win.done?0:(s.bank||0);
+  b.style.visibility=off?'hidden':'visible';
+}
+setInterval(()=>{blink^=1;draw()},250);
 
 function render(s){
   if(typeof s==='string')s=JSON.parse(s);
-  const P=prev;prev=s;
+  const P=prev;prev=s;cur=s;
   $('curtain').classList.toggle('up',!s.curtain);
-  [1,2].forEach(k=>{
-    const t=s['t'+k]||{};
-    $('n'+k).textContent=t.name||'';$('s'+k).textContent=t.pts??0;
-    $('team'+k).classList.toggle('on',s.turn===k||s.turn===3);
-    $('s'+k).style.color=(s.turn===k||s.turn===3)?'#ffe600':'#777';
-  });
-  $('bank').textContent=s.show?(s.bank||0):'';
+  const k=s.show?s.q:null;
+  if(k!==key){key=k;build(s.show?(s.ans||[]).length:0)}
+  if(s.show)setRows(s.ans||[]);
   $('qtxt').textContent=s.qShow&&s.show?(s.q||''):'';
-  const rows=$('rows'),ans=s.show?(s.ans||[]):[],k=s.show?s.q:null;
-  if(k!==key){
-    key=k;rows.innerHTML='';
-    ans.forEach((a,i)=>{const d=document.createElement('div');d.className='row';
-      d.innerHTML='<span class="n">'+(i+1)+'</span><span class="t"></span><span class="p"></span>';rows.appendChild(d)});
-  }
-  ans.forEach((a,i)=>{
-    const d=rows.children[i];if(!d)return;
-    const on=d.classList.contains('r');
-    if(a.r&&!on){d.classList.add('r');d.children[1].textContent=a.t;d.children[2].textContent=a.p}
-    if(!a.r&&on){d.classList.remove('r');d.children[1].textContent='';d.children[2].textContent=''}
-  });
-  $('strk').innerHTML=Array(Math.min(s.strikes||0,3)).fill('<b class="x">X</b>').join('');
+  for(let i=0;i<3;i++)$('k'+i).style.display=i<(s.strikes||0)?'block':'none';
+  if(s.phase!=='WON')win=null;
   if(P){
     if(P.phase==='IDLE'&&s.phase==='WAIT_TURN'){snd('NewGame');poster(s.mult)}
     if(P.phase==='WAIT_TURN'&&s.phase==='FACEOFF')snd('Buzzer');
-    if(s.phase==='WON'&&P.phase!=='WON')setTimeout(()=>snd('RoundWin'),800);
     if(P.q===s.q&&P.ans&&(s.ans||[]).some((a,i)=>a.r&&P.ans[i]&&!P.ans[i].r))snd('Correct');
+    if(s.phase==='WON'&&P.phase!=='WON'){
+      const t=s.turn,w=win={t,old:(P['t'+t]||{}).pts||0,n:0};
+      setTimeout(()=>{if(win===w){snd('RoundWin');startWin(w)}},800);
+    }
   }
   if(lastEv===null)lastEv=s.ev?s.ev.n:0;
-  else if(s.ev&&s.ev.n!==lastEv){lastEv=s.ev.n;if(s.ev.k==='strike')flashX(s.ev.c||1)}
-}
-function flashX(c){
-  snd('Strike');
-  const b=$('bigx');b.textContent='X'.repeat(Math.min(c,3));b.style.display='flex';
-  setTimeout(()=>b.style.display='none',1500);
+  else if(s.ev&&s.ev.n!==lastEv){lastEv=s.ev.n;if(s.ev.k==='strike')flashX()}
+  draw();
 }
 
 if(location.hash==='#demo'){            // vista previa en el navegador
-  const d={curtain:false,t1:{name:'Cordova',pts:0},t2:{name:'Ramirez',pts:0},turn:3,show:true,qShow:true,bank:0,strikes:0,phase:'PLAY',mult:1,
-    q:'ADEMAS DE LA CABEZA, EN DONDE MAS TE SALE PELO',
+  const d={curtain:false,t1:{name:'Cordova',pts:0},t2:{name:'Ramirez',pts:0},turn:3,show:true,qShow:true,bank:0,strikes:0,
+    phase:'PLAY',mult:1,q:'ADEMAS DE LA CABEZA, EN DONDE MAS TE SALE PELO',
     ans:[{t:'AXILAS',p:44},{t:'PIERNAS',p:20},{t:'PECHO',p:19},{t:'CARA/BARBILLA',p:8},{t:'PANZA',p:4}]};
-  render(d);
+  render(JSON.parse(JSON.stringify(d)));
   addEventListener('keydown',e=>{
     const i=parseInt(e.key);
     if(i>=1&&i<=d.ans.length)d.ans[i-1].r=!d.ans[i-1].r;
@@ -106,8 +147,9 @@ if(location.hash==='#demo'){            // vista previa en el navegador
     if(e.key==='c')d.curtain=!d.curtain;
     if(e.key==='t')d.turn=(d.turn+1)%4;
     if(e.key==='m')d.mult=(d.mult%3)+1;
-    if(e.key==='g'){d.phase=d.phase==='IDLE'?'WAIT_TURN':'IDLE';d.show=d.phase!=='IDLE';d.ans.forEach(a=>a.r=false)}
-    d.bank=d.ans.reduce((a,x)=>a+(x.r?x.p:0),0);
+    if(e.key==='g'){d.phase=d.phase==='IDLE'?'WAIT_TURN':'IDLE';d.show=d.phase!=='IDLE';d.ans.forEach(a=>a.r=false);d.bank=0}
+    if(e.key==='w'){d.phase='WON';d.t1.pts+=d.bank;d.turn=1}
+    if(e.key!=='w')d.bank=d.ans.reduce((a,x)=>a+(x.r?x.p:0),0);
     render(JSON.parse(JSON.stringify(d)));
   });
 }else if(window.cast&&cast.framework){
