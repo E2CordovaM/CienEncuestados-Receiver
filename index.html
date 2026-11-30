@@ -32,6 +32,8 @@ body.t2 #stage{background:#000!important}
 #qtxt{left:0;top:672px;width:1280px;height:40px;text-align:center;font-size:26px;color:#fff;background:rgba(0,0,0,.6);z-index:4}
 #curtain{left:0;top:0;width:1280px;height:720px;z-index:10;background:#000 url(Img_Logo.png) center/contain no-repeat;transition:transform .8s linear}
 #curtain.up{transform:translateY(-100%)}
+#final{left:0;top:0;width:1280px;height:720px;z-index:20;background:#000;display:none;align-items:center;justify-content:center;text-align:center}
+#ftxt{font-size:84px;line-height:1.35;color:#ff0;white-space:pre-line;padding:0 40px}
 </style></head><body>
 <div id="stage">
  <img class="a fam" id="f1" style="left:9px" src="Img_FamOFF.png">
@@ -52,6 +54,7 @@ body.t2 #stage{background:#000!important}
  <img class="a" id="bigx" src="Img_Strike.png">
  <div class="a" id="qtxt" style="display:none"></div>
  <div class="a" id="curtain"></div>
+ <div class="a" id="final"><div id="ftxt"></div></div>
 </div>
 <script>
 const NS='urn:x-cast:com.example.gamenightcast',$=i=>document.getElementById(i);
@@ -155,6 +158,16 @@ function draw(){
   b.style.visibility=off?'hidden':'visible';
 }
 setInterval(()=>{blink^=1;draw()},250);
+// Pantalla final: texto parpadeando (medio segundo visible, medio segundo apagado)
+let fOn=1;
+setInterval(()=>{fOn^=1;const t=$('ftxt');if(t)t.style.visibility=fOn?'visible':'hidden'},500);
+function final(s){
+  const f=s.fin||0,F=$('final');
+  if(!f){F.style.display='none';return}
+  const n=k=>((s['t'+k]||{}).name||'');
+  st($('ftxt'),f===3?(n(1)+' y '+n(2)+'\n¡Empate!'):(n(f)+'\n¡Ganador!'));
+  F.style.display='flex';
+}
 
 function render(s){
   if(typeof s==='string')s=JSON.parse(s);
@@ -166,7 +179,9 @@ function render(s){
   {const qt=$('qtxt'),tx=s.qShow&&s.show?(s.q||''):'';st(qt,tx);qt.style.display=tx?'block':'none'}
   for(let i=0;i<3;i++)$('k'+i).style.display=i<(s.strikes||0)?'block':'none';
   if(s.phase!=='WON')win=null;
+  final(s);
   if(P){
+    if(!P.fin&&s.fin)snd('RoundWin');
     if(P.phase==='IDLE'&&s.phase==='WAIT_TURN'){snd('NewGame');poster(s.mult)}
     if(P.phase==='WAIT_TURN'&&s.phase==='FACEOFF')snd('Buzzer');
     if(P.q===s.q&&P.ans&&(s.ans||[]).some((a,i)=>a.r&&P.ans[i]&&!P.ans[i].r))snd('Correct');
