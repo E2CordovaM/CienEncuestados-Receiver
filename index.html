@@ -23,6 +23,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 .sk{width:44px;height:52px;top:502px;object-fit:contain;background:#000;z-index:3;display:none}
 #bigx,#poster{left:410px;top:255px;width:460px;height:220px;object-fit:contain;background:#000;display:none}
 #poster{z-index:6}#bigx{z-index:7}
+#qtxt:empty{display:none}
 #qtxt{left:0;top:672px;width:1280px;height:40px;text-align:center;font-size:26px;color:#fff;background:rgba(0,0,0,.6);z-index:4}
 #curtain{left:0;top:0;width:1280px;height:720px;z-index:10;background:#000 url(Img_Logo.png) center/contain no-repeat;transition:transform .8s linear}
 #curtain.up{transform:translateY(-100%)}
@@ -46,15 +47,25 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <script>
 const NS='urn:x-cast:com.example.gamenightcast',$=i=>document.getElementById(i);
 ['BoardON','FamOFF','FamON1','FamON2','Game','GameX2','GameX3','Logo','Strike'].forEach(n=>{new Image().src='Img_'+n+'.png'});
-// Sonidos con Web Audio: se descargan y decodifican al inicio (mas fiable en Chromecast)
-const B={},EXT={NewGame:'mp3'};let ac=null;
-try{ac=new(window.AudioContext||window.webkitAudioContext)();
-  ['Buzzer','Correct','NewGame','RoundWin','Strike','Repeated'].forEach(n=>fetch('Snd_'+n+'.'+(EXT[n]||'wav'))
-    .then(r=>r.arrayBuffer()).then(x=>ac.decodeAudioData(x)).then(d=>{B[n]=d;console.log('snd ok',n)})
-    .catch(e=>console.log('snd error',n,e)))}catch(e){console.log('audio error',e)}
+// Sonidos. MODO_AUDIO: 'webaudio' (se decodifican al inicio) o 'element' (elementos <audio> precargados).
+// Si suenan trabados, cambia el modo, sube el archivo a GitHub y prueba de nuevo.
+const MODO_AUDIO='webaudio';
+const SND_EXT='wav';   // 'wav' o 'mp3' (los mp3 ligeros van en la carpeta sonidos)
+const NAMES=['Buzzer','Correct','NewGame','RoundWin','Strike','Repeated'];
+const srcOf=n=>'Snd_'+n+'.'+SND_EXT;
+const B={},E={};let ac=null;
+if(MODO_AUDIO==='webaudio'){
+  try{ac=new(window.AudioContext||window.webkitAudioContext)();
+    NAMES.forEach(n=>fetch(srcOf(n)).then(r=>r.arrayBuffer()).then(x=>ac.decodeAudioData(x))
+      .then(d=>{B[n]=d;console.log('snd ok',n,d.sampleRate+'Hz',d.duration.toFixed(2)+'s')})
+      .catch(e=>console.log('snd error',n,e)))}catch(e){console.log('audio error',e)}
+}else NAMES.forEach(n=>{const a=new Audio(srcOf(n));a.preload='auto';a.load();E[n]=a});
 function snd(n){try{
-  if(ac&&B[n]){if(ac.state==='suspended')ac.resume();const s=ac.createBufferSource();s.buffer=B[n];s.connect(ac.destination);s.start(0);return}
-  new Audio('Snd_'+n+'.'+(EXT[n]||'wav')).play().catch(e=>console.log('snd play',n,e))}catch(e){console.log(e)}}
+  if(ac&&B[n]){if(ac.state==='suspended')ac.resume();const s=ac.createBufferSource();s.buffer=B[n];s.connect(ac.destination);s.start(0)}
+  else if(E[n]){E[n].currentTime=0;E[n].play().catch(()=>{})}
+  else new Audio(srcOf(n)).play().catch(()=>{})}catch(e){console.log(e)}}
+// Escribe en el DOM solo cuando el valor cambia (menos trabajo para el Chromecast)
+function st(e,v){v=String(v);if(e._v!==v){e._v=v;e.textContent=v}}
 // Fuente: prueba varios nombres de archivo posibles
 (async()=>{for(const f of ['LEDBoard-7.ttf','LED Board-7.ttf','LED_Board-7.ttf','LED-Board-7.ttf','led_board-7.ttf','LEDBoard-7.TTF','LED Board-7.TTF']){
   try{const ff=new FontFace('LEDBoard','url("'+encodeURI(f)+'")');await ff.load();document.fonts.add(ff);console.log('font ok',f);break}catch(e){}}})();
@@ -110,14 +121,14 @@ function draw(){
     const t=s['t'+k]||{},on=s.turn===k||s.turn===3;
     let pts=t.pts??0;if(win&&win.t===k&&!win.done)pts=win.old;
     const n=$('n'+k),p=$('s'+k),hide=off&&win.t===k;
-    n.textContent=t.name||'';p.textContent=pts;
+    st(n,t.name||'');st(p,pts);
     n.style.color=p.style.color=on?'#ff0':'#808080';
     n.style.visibility=p.style.visibility=hide?'hidden':'visible';
     setSrc('f'+k,'Img_'+(on?(blink?'FamON2':'FamON1'):'FamOFF')+'.png');
   });
   const b=$('bank');
   b.style.display=s.show?'flex':'none';
-  b.textContent=win&&win.done?0:(s.bank||0);
+  st(b,win&&win.done?0:(s.bank||0));
   b.style.visibility=off?'hidden':'visible';
 }
 setInterval(()=>{blink^=1;draw()},250);
@@ -129,7 +140,7 @@ function render(s){
   const k=s.show?s.q:null;
   if(k!==key){key=k;build(s.show?(s.ans||[]).length:0)}
   if(s.show)setRows(s.ans||[]);
-  $('qtxt').textContent=s.qShow&&s.show?(s.q||''):'';
+  st($('qtxt'),s.qShow&&s.show?(s.q||''):'');
   for(let i=0;i<3;i++)$('k'+i).style.display=i<(s.strikes||0)?'block':'none';
   if(s.phase!=='WON')win=null;
   if(P){
