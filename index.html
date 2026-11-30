@@ -13,6 +13,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 .c{display:flex;align-items:center;justify-content:center;height:62px;line-height:normal}
 #logo{left:531px;top:12px;width:194px;height:103px;object-fit:contain;z-index:5}
 .fam{width:330px;height:450px;top:-10px;object-fit:contain;z-index:1}
+.hid{visibility:hidden}
 #n1,#n2{top:52px;width:224px;height:80px;font-size:19px;z-index:2}
 #n1{left:61px}#n2{left:995px}
 #s1,#s2{top:354px;width:110px;font-size:24px;z-index:2}
@@ -30,7 +31,11 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 </style></head><body>
 <div id="stage">
  <img class="a fam" id="f1" style="left:9px" src="Img_FamOFF.png">
+ <img class="a fam hid" id="f1a" style="left:9px" src="Img_FamON1.png">
+ <img class="a fam hid" id="f1b" style="left:9px" src="Img_FamON2.png">
  <img class="a fam" id="f2" style="left:943px" src="Img_FamOFF.png">
+ <img class="a fam hid" id="f2a" style="left:943px" src="Img_FamON1.png">
+ <img class="a fam hid" id="f2b" style="left:943px" src="Img_FamON2.png">
  <div class="lb c" id="n1"></div><div class="lb c" id="n2"></div>
  <div class="lb c" id="s1"></div><div class="lb c" id="s2"></div>
  <div class="lb c" id="bank"></div>
@@ -49,8 +54,8 @@ const NS='urn:x-cast:com.example.gamenightcast',$=i=>document.getElementById(i);
 ['BoardON','FamOFF','FamON1','FamON2','Game','GameX2','GameX3','Logo','Strike'].forEach(n=>{new Image().src='Img_'+n+'.png'});
 // Sonidos. MODO_AUDIO: 'webaudio' (se decodifican al inicio) o 'element' (elementos <audio> precargados).
 // Si suenan trabados, cambia el modo, sube el archivo a GitHub y prueba de nuevo.
-const MODO_AUDIO='element';
-const SND_EXT='mp3';   // 'wav' o 'mp3' (los mp3 ligeros van en la carpeta sonidos)
+const MODO_AUDIO='webaudio';
+const SND_EXT='wav';   // 'wav' o 'mp3' (los mp3 ligeros van en la carpeta sonidos)
 const NAMES=['Buzzer','Correct','NewGame','RoundWin','Strike','Repeated'];
 const srcOf=n=>'Snd_'+n+'.'+SND_EXT;
 const B={},E={};let ac=null;
@@ -112,7 +117,11 @@ function startWin(w){          // parpadeo del banco y del ganador (10 x 500 ms)
     draw();
   },500);
 }
-function setSrc(id,v){const e=$(id);if(e.getAttribute('src')!==v)e.setAttribute('src',v)}
+// Las 3 imágenes de cada lado ya están cargadas; solo se alterna la visibilidad (sin recargar imágenes cada 250 ms)
+function setFam(k,m){const o=$('f'+k);if(o._m===m)return;o._m=m;
+  o.style.visibility=m===0?'visible':'hidden';
+  $('f'+k+'a').style.visibility=m===1?'visible':'hidden';
+  $('f'+k+'b').style.visibility=m===2?'visible':'hidden'}
 
 function draw(){
   const s=cur;if(!s)return;
@@ -124,7 +133,7 @@ function draw(){
     st(n,t.name||'');st(p,pts);
     n.style.color=p.style.color=on?'#ff0':'#808080';
     n.style.visibility=p.style.visibility=hide?'hidden':'visible';
-    setSrc('f'+k,'Img_'+(on?(blink?'FamON2':'FamON1'):'FamOFF')+'.png');
+    setFam(k,on?(blink?2:1):0);
   });
   const b=$('bank');
   b.style.display=s.show?'flex':'none';
