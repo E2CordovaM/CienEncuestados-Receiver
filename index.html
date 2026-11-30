@@ -41,7 +41,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
  <img class="a sk" id="k2" style="left:663px" src="Img_Strike.png">
  <img class="a" id="poster" alt="">
  <img class="a" id="bigx" src="Img_Strike.png">
- <div class="a" id="qtxt"></div>
+ <div class="a" id="qtxt" style="display:none"></div>
  <div class="a" id="curtain"></div>
 </div>
 <script>
@@ -50,7 +50,7 @@ const NS='urn:x-cast:com.example.gamenightcast',$=i=>document.getElementById(i);
 // Sonidos. MODO_AUDIO: 'webaudio' (se decodifican al inicio) o 'element' (elementos <audio> precargados).
 // Si suenan trabados, cambia el modo, sube el archivo a GitHub y prueba de nuevo.
 const MODO_AUDIO='webaudio';
-const SND_EXT='wav';   // 'wav' o 'mp3' (los mp3 ligeros van en la carpeta sonidos)
+const SND_EXT='mp3';   // 'wav' o 'mp3' (los mp3 ligeros van en la carpeta sonidos)
 const NAMES=['Buzzer','Correct','NewGame','RoundWin','Strike','Repeated'];
 const srcOf=n=>'Snd_'+n+'.'+SND_EXT;
 const B={},E={};let ac=null;
@@ -140,7 +140,7 @@ function render(s){
   const k=s.show?s.q:null;
   if(k!==key){key=k;build(s.show?(s.ans||[]).length:0)}
   if(s.show)setRows(s.ans||[]);
-  st($('qtxt'),s.qShow&&s.show?(s.q||''):'');
+  {const qt=$('qtxt'),tx=s.qShow&&s.show?(s.q||''):'';st(qt,tx);qt.style.display=tx?'block':'none'}
   for(let i=0;i<3;i++)$('k'+i).style.display=i<(s.strikes||0)?'block':'none';
   if(s.phase!=='WON')win=null;
   if(P){
