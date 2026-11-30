@@ -122,8 +122,12 @@ function poster(m){
   p.style.display='block';$('rows').style.visibility='hidden';
   setTimeout(()=>{p.style.display='none';$('rows').style.visibility='visible'},3200);
 }
-function flashX(){
-  snd('Strike');const b=$('bigx');b.style.display='block';clearTimeout(xT);
+let k3=0;
+function flashX(c){
+  snd('Strike');
+  if(c===3){k3=1;for(let i=0;i<3;i++)$('k'+i).style.display='block';   // el 3er strike se ve igual que los otros dos un momento
+    setTimeout(()=>{k3=0;const s=cur||{};for(let i=0;i<3;i++)$('k'+i).style.display=i<(s.strikes||0)?'block':'none'},1500)}
+  const b=$('bigx');b.style.display='block';clearTimeout(xT);
   xT=setTimeout(()=>{b.style.display='none'},1500);
 }
 function startWin(w){          // parpadeo del banco y del ganador (10 x 500 ms), luego se "cobra"
@@ -177,7 +181,7 @@ function render(s){
   if(k!==key){key=k;build(s.show?(s.ans||[]).length:0)}
   if(s.show)setRows(s.ans||[]);
   {const qt=$('qtxt'),tx=s.qShow&&s.show?(s.q||''):'';st(qt,tx);qt.style.display=tx?'block':'none'}
-  for(let i=0;i<3;i++)$('k'+i).style.display=i<(s.strikes||0)?'block':'none';
+  if(!k3)for(let i=0;i<3;i++)$('k'+i).style.display=i<(s.strikes||0)?'block':'none';
   if(s.phase!=='WON')win=null;
   final(s);
   if(P){
@@ -191,7 +195,7 @@ function render(s){
     }
   }
   if(lastEv===null)lastEv=s.ev?s.ev.n:0;
-  else if(s.ev&&s.ev.n!==lastEv){lastEv=s.ev.n;if(s.ev.k==='strike')flashX()}
+  else if(s.ev&&s.ev.n!==lastEv){lastEv=s.ev.n;if(s.ev.k==='strike')flashX(s.ev.c)}
   if(lastSnd===null)lastSnd=s.snd?s.snd.n:0;
   else if(s.snd&&s.snd.n!==lastSnd){lastSnd=s.snd.n;if(s.snd.k==='repeated')snd('Repeated')}
   draw();
