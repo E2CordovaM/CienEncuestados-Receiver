@@ -23,10 +23,11 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'VT32
 #strk{height:100px;margin-top:16px;display:flex;justify-content:center;gap:14px;align-items:center}
 .x{width:74px;height:74px;background:#d00;border:4px solid #f77;border-radius:12px;color:#fff;font:bold 60px/66px Arial;text-align:center}
 #qtxt{position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:60px;color:#fff}
+#poster{position:absolute;left:615px;top:383px;width:690px;height:330px;object-fit:contain;display:none;z-index:4}
 #bigx{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:bold 520px Arial;color:#e00;text-shadow:0 0 60px #f00;background:rgba(0,0,0,.55);z-index:5}
 #curtain{position:absolute;inset:0;background:#000;z-index:10;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:transform 1.4s ease-in-out;text-align:center}
 #curtain.up{transform:translateY(-101%)}
-#curtain img{max-width:80%;max-height:80%}
+#curtain img{max-width:100%;max-height:100%;object-fit:contain}
 #curtain h1{font:bold 150px Arial;margin:0;color:#fff;text-shadow:0 0 30px #ffe600}
 #curtain h1 b{color:#ffe600}
 </style></head><body>
@@ -36,17 +37,26 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'VT32
  <div id="arch"><span id="bank"></span></div>
  <div id="board"><div id="rows"></div><div id="strk"></div></div>
  <div id="qtxt"></div>
+ <img id="poster" alt="">
  <div id="bigx"></div>
- <div id="curtain"><img src="logo.png" alt="" onerror="this.style.display='none'"><h1>100 <b>MEXICANOS</b> DIJERON</h1></div>
+ <div id="curtain"><img src="Img_Logo.png" alt="" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none'"><h1>100 <b>MEXICANOS</b> DIJERON</h1></div>
 </div>
 <script>
 const NS='urn:x-cast:com.example.gamenightcast',$=i=>document.getElementById(i);
-let key=null,lastEv=null;
+let key=null,lastEv=null,prev=null;
+const S={};['Buzzer','Correct','NewGame','RoundWin','Strike'].forEach(n=>{S[n]=new Audio('Snd_'+n+'.wav')});
+function snd(n){try{const a=S[n];a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
+function poster(m){
+  const p=$('poster');p.src=['','Img_Game.png','Img_GameX2.png','Img_GameX3.png'][m||1];
+  p.style.display='block';$('rows').style.visibility='hidden';
+  setTimeout(()=>{p.style.display='none';$('rows').style.visibility='visible'},3200);
+}
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`}
 addEventListener('resize',fit);fit();
 
 function render(s){
   if(typeof s==='string')s=JSON.parse(s);
+  const P=prev;prev=s;
   $('curtain').classList.toggle('up',!s.curtain);
   [1,2].forEach(k=>{
     const t=s['t'+k]||{};
@@ -69,16 +79,23 @@ function render(s){
     if(!a.r&&on){d.classList.remove('r');d.children[1].textContent='';d.children[2].textContent=''}
   });
   $('strk').innerHTML=Array(Math.min(s.strikes||0,3)).fill('<b class="x">X</b>').join('');
+  if(P){
+    if(P.phase==='IDLE'&&s.phase==='WAIT_TURN'){snd('NewGame');poster(s.mult)}
+    if(P.phase==='WAIT_TURN'&&s.phase==='FACEOFF')snd('Buzzer');
+    if(s.phase==='WON'&&P.phase!=='WON')setTimeout(()=>snd('RoundWin'),800);
+    if(P.q===s.q&&P.ans&&(s.ans||[]).some((a,i)=>a.r&&P.ans[i]&&!P.ans[i].r))snd('Correct');
+  }
   if(lastEv===null)lastEv=s.ev?s.ev.n:0;
   else if(s.ev&&s.ev.n!==lastEv){lastEv=s.ev.n;if(s.ev.k==='strike')flashX(s.ev.c||1)}
 }
 function flashX(c){
+  snd('Strike');
   const b=$('bigx');b.textContent='X'.repeat(Math.min(c,3));b.style.display='flex';
   setTimeout(()=>b.style.display='none',1500);
 }
 
 if(location.hash==='#demo'){            // vista previa en el navegador
-  const d={curtain:false,t1:{name:'Cordova',pts:0},t2:{name:'Ramirez',pts:0},turn:3,show:true,qShow:true,bank:0,strikes:0,
+  const d={curtain:false,t1:{name:'Cordova',pts:0},t2:{name:'Ramirez',pts:0},turn:3,show:true,qShow:true,bank:0,strikes:0,phase:'PLAY',mult:1,
     q:'ADEMAS DE LA CABEZA, EN DONDE MAS TE SALE PELO',
     ans:[{t:'AXILAS',p:44},{t:'PIERNAS',p:20},{t:'PECHO',p:19},{t:'CARA/BARBILLA',p:8},{t:'PANZA',p:4}]};
   render(d);
@@ -88,8 +105,10 @@ if(location.hash==='#demo'){            // vista previa en el navegador
     if(e.key==='x'){d.strikes=(d.strikes%3)+1;d.ev={n:Date.now(),k:'strike',c:d.strikes}}
     if(e.key==='c')d.curtain=!d.curtain;
     if(e.key==='t')d.turn=(d.turn+1)%4;
+    if(e.key==='m')d.mult=(d.mult%3)+1;
+    if(e.key==='g'){d.phase=d.phase==='IDLE'?'WAIT_TURN':'IDLE';d.show=d.phase!=='IDLE';d.ans.forEach(a=>a.r=false)}
     d.bank=d.ans.reduce((a,x)=>a+(x.r?x.p:0),0);
-    render(d);
+    render(JSON.parse(JSON.stringify(d)));
   });
 }else if(window.cast&&cast.framework){
   const ctx=cast.framework.CastReceiverContext.getInstance();
