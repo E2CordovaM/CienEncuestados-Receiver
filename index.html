@@ -2,8 +2,8 @@
 <html lang="es"><head><meta charset="utf-8"><title>100 Mexicanos Dijeron</title>
 <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
 <style>
-/* >>> Cambia SOLO el nombre del archivo de la fuente si el tuyo se llama distinto <<< */
-@font-face{font-family:'LEDBoard';src:local('LED Board-7'),url('LEDBoard-7.ttf') format('truetype')}
+/* La fuente se carga desde LED_Board-7.ttf (debe estar en el mismo repositorio) */
+@font-face{font-family:'LEDBoard';src:local('LED Board-7'),url('LED_Board-7.ttf') format('truetype')}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 #stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;
@@ -46,8 +46,18 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <script>
 const NS='urn:x-cast:com.example.gamenightcast',$=i=>document.getElementById(i);
 ['BoardON','FamOFF','FamON1','FamON2','Game','GameX2','GameX3','Logo','Strike'].forEach(n=>{new Image().src='Img_'+n+'.png'});
-const S={};['Buzzer','Correct','NewGame','RoundWin','Strike'].forEach(n=>{S[n]=new Audio('Snd_'+n+'.wav')});
-function snd(n){try{const a=S[n];a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
+// Sonidos con Web Audio: se descargan y decodifican al inicio (mas fiable en Chromecast)
+const B={};let ac=null;
+try{ac=new(window.AudioContext||window.webkitAudioContext)();
+  ['Buzzer','Correct','NewGame','RoundWin','Strike'].forEach(n=>fetch('Snd_'+n+'.wav')
+    .then(r=>r.arrayBuffer()).then(x=>ac.decodeAudioData(x)).then(d=>{B[n]=d;console.log('snd ok',n)})
+    .catch(e=>console.log('snd error',n,e)))}catch(e){console.log('audio error',e)}
+function snd(n){try{
+  if(ac&&B[n]){if(ac.state==='suspended')ac.resume();const s=ac.createBufferSource();s.buffer=B[n];s.connect(ac.destination);s.start(0);return}
+  new Audio('Snd_'+n+'.wav').play().catch(e=>console.log('snd play',n,e))}catch(e){console.log(e)}}
+// Fuente: prueba varios nombres de archivo posibles
+(async()=>{for(const f of ['LEDBoard-7.ttf','LED Board-7.ttf','LED_Board-7.ttf','LED-Board-7.ttf','led_board-7.ttf','LEDBoard-7.TTF','LED Board-7.TTF']){
+  try{const ff=new FontFace('LEDBoard','url("'+encodeURI(f)+'")');await ff.load();document.fonts.add(ff);console.log('font ok',f);break}catch(e){}}})();
 const Y=[263,299,335,371,407,443],YP=[263,299,335,371,407,446];
 let cur=null,prev=null,key=null,lastEv=null,blink=0,win=null,xT=null;
 
