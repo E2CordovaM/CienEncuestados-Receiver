@@ -65,7 +65,7 @@ const NS='urn:x-cast:com.example.gamenightcast',$=i=>document.getElementById(i);
 const TEST_IMG=0;
 document.body.classList.add('t'+TEST_IMG);
 const MODO_AUDIO='webaudio';
-const SND_EXT='wav';   // 'wav' o 'mp3' (los mp3 ligeros van en la carpeta sonidos)
+const SND_EXT='mp3';   // 'wav' o 'mp3' (los mp3 ligeros van en la carpeta sonidos)
 const NAMES=['Buzzer','Correct','NewGame','RoundWin','Strike','Repeated'];
 const srcOf=n=>'Snd_'+n+'.'+SND_EXT;
 // PRUEBA DE AUDIO: true = en lugar de los archivos, suena un pitido sintético (para saber si el problema son los archivos o el Chromecast)
@@ -102,7 +102,7 @@ addEventListener('resize',fit);fit();
 function build(n){
   const R=$('rows');R.innerHTML='';
   for(let i=0;i<n&&i<6;i++)R.insertAdjacentHTML('beforeend',
-    `<div class="lb L" style="left:412px;top:${Y[i]}px;width:459px">${i+1} ${'_ '.repeat(19).trim()}</div>`+
+    `<div class="lb L" style="left:412px;top:${Y[i]}px;width:459px">${i+1} ${'_ '.repeat(13).trim()}</div>`+
     `<div class="lb A" style="left:${443+DX}px;top:${Y[i]}px"></div>`+
     `<div class="lb P" style="left:832px;top:${YP[i]}px">_ _</div>`);
 }
