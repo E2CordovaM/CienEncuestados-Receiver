@@ -65,6 +65,13 @@ const MODO_AUDIO='webaudio';
 const SND_EXT='wav';   // 'wav' o 'mp3' (los mp3 ligeros van en la carpeta sonidos)
 const NAMES=['Buzzer','Correct','NewGame','RoundWin','Strike','Repeated'];
 const srcOf=n=>'Snd_'+n+'.'+SND_EXT;
+// PRUEBA DE AUDIO: true = en lugar de los archivos, suena un pitido sintético (para saber si el problema son los archivos o el Chromecast)
+const TEST_TONO=false;
+const TONOS={Buzzer:150,Correct:880,NewGame:523,RoundWin:660,Strike:110,Repeated:1200};
+function tono(n){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=TONOS[n]||440;o.type='square';
+  g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.6);
+  o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.6)}catch(e){console.log(e)}}
 const B={},E={};let ac=null;
 if(MODO_AUDIO==='webaudio'){
   try{ac=new(window.AudioContext||window.webkitAudioContext)();
@@ -72,7 +79,7 @@ if(MODO_AUDIO==='webaudio'){
       .then(d=>{B[n]=d;console.log('snd ok',n,d.sampleRate+'Hz',d.duration.toFixed(2)+'s')})
       .catch(e=>console.log('snd error',n,e)))}catch(e){console.log('audio error',e)}
 }else NAMES.forEach(n=>{const a=new Audio(srcOf(n));a.preload='auto';a.load();E[n]=a});
-function snd(n){try{
+function snd(n){if(TEST_TONO){tono(n);return}try{
   if(ac&&B[n]){if(ac.state==='suspended')ac.resume();const s=ac.createBufferSource();s.buffer=B[n];s.connect(ac.destination);s.start(0)}
   else if(E[n]){E[n].currentTime=0;E[n].play().catch(()=>{})}
   else new Audio(srcOf(n)).play().catch(()=>{})}catch(e){console.log(e)}}
@@ -198,6 +205,7 @@ if(location.hash==='#demo'){            // vista previa en el navegador
   ctx.addCustomMessageListener(NS,e=>render(e.data));
   const o=new cast.framework.CastReceiverOptions();
   o.disableIdleTimeout=true;
+  o.skipPlayersLoad=true;     // no carga los reproductores de video del framework (esta página no los usa): menos carga
   o.customNamespaces={[NS]:cast.framework.system.MessageType.JSON};
   ctx.start(o);
   render({curtain:true});
