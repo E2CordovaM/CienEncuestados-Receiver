@@ -1,34 +1,103 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Game Night</title>
-  <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
-  <style>
-    body { margin:0; height:100vh; display:flex; flex-direction:column;
-           align-items:center; justify-content:center;
-           background:#111; color:#fff; font-family:sans-serif; }
-    #texto { font-size:6vw; }
-  </style>
-</head>
-<body>
-  <h1>Game Night</h1>
-  <div id="texto">Esperando al teléfono…</div>
+<html lang="es"><head><meta charset="utf-8"><title>100 Mexicanos Dijeron</title>
+<script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'VT323','Courier New',monospace;color:#ffe600}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+.team{position:absolute;top:30px;width:440px;height:210px;border:16px dotted #555;background:#000;display:flex;align-items:center;justify-content:center;font-size:84px;color:#777}
+.team.on{color:#ffe600;animation:bulb .5s steps(1) infinite alternate}
+@keyframes bulb{from{border-color:#fff7c0}to{border-color:#9c8f4a}}
+.pole{position:absolute;top:240px;width:30px;height:290px;background:#d8d2a0}
+.score{position:absolute;top:520px;width:230px;height:130px;border:8px double #e8e2b0;background:#000;display:flex;align-items:center;justify-content:center;font-size:96px;color:#777}
+.on+.pole+.score{color:#ffe600}
+#arch{position:absolute;left:700px;top:190px;width:520px;height:160px;background:#000;border:14px solid #a00;border-bottom:0;border-radius:260px 260px 0 0/160px 160px 0 0;text-align:center;font-size:110px;padding-top:50px}
+#board{position:absolute;left:560px;top:330px;width:800px;height:560px;background:#a00;padding:28px}
+#rows{background:#000;height:390px;padding:16px 36px;font-size:54px;line-height:54px}
+.row{display:flex;height:54px;margin-bottom:0}
+.n{width:56px}.t{flex:1;overflow:hidden;white-space:nowrap}.p{width:90px;text-align:right}
+.t:empty::before{content:'. . . . . . . . . . . . . . . . . . . . . . . .';letter-spacing:2px}
+.r .t,.r .p{animation:rev .6s steps(12)}
+@keyframes rev{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+#strk{height:100px;margin-top:16px;display:flex;justify-content:center;gap:14px;align-items:center}
+.x{width:74px;height:74px;background:#d00;border:4px solid #f77;border-radius:12px;color:#fff;font:bold 60px/66px Arial;text-align:center}
+#qtxt{position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:60px;color:#fff}
+#bigx{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:bold 520px Arial;color:#e00;text-shadow:0 0 60px #f00;background:rgba(0,0,0,.55);z-index:5}
+#curtain{position:absolute;inset:0;background:#000;z-index:10;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:transform 1.4s ease-in-out;text-align:center}
+#curtain.up{transform:translateY(-101%)}
+#curtain img{max-width:80%;max-height:80%}
+#curtain h1{font:bold 150px Arial;margin:0;color:#fff;text-shadow:0 0 30px #ffe600}
+#curtain h1 b{color:#ffe600}
+</style></head><body>
+<div id="stage">
+ <div class="team" id="team1" style="left:40px"><span id="n1"></span></div><div class="pole" style="left:225px"></div><div class="score" id="s1" style="left:125px">0</div>
+ <div class="team" id="team2" style="right:40px;left:auto"><span id="n2"></span></div><div class="pole" style="right:225px"></div><div class="score" id="s2" style="right:125px;left:auto">0</div>
+ <div id="arch"><span id="bank"></span></div>
+ <div id="board"><div id="rows"></div><div id="strk"></div></div>
+ <div id="qtxt"></div>
+ <div id="bigx"></div>
+ <div id="curtain"><img src="logo.png" alt="" onerror="this.style.display='none'"><h1>100 <b>MEXICANOS</b> DIJERON</h1></div>
+</div>
+<script>
+const NS='urn:x-cast:com.example.gamenightcast',$=i=>document.getElementById(i);
+let key=null,lastEv=null;
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`}
+addEventListener('resize',fit);fit();
 
-  <script>
-    const NAMESPACE = 'urn:x-cast:com.example.gamenightcast';
-    const context = cast.framework.CastReceiverContext.getInstance();
+function render(s){
+  if(typeof s==='string')s=JSON.parse(s);
+  $('curtain').classList.toggle('up',!s.curtain);
+  [1,2].forEach(k=>{
+    const t=s['t'+k]||{};
+    $('n'+k).textContent=t.name||'';$('s'+k).textContent=t.pts??0;
+    $('team'+k).classList.toggle('on',s.turn===k||s.turn===3);
+    $('s'+k).style.color=(s.turn===k||s.turn===3)?'#ffe600':'#777';
+  });
+  $('bank').textContent=s.show?(s.bank||0):'';
+  $('qtxt').textContent=s.qShow&&s.show?(s.q||''):'';
+  const rows=$('rows'),ans=s.show?(s.ans||[]):[],k=s.show?s.q:null;
+  if(k!==key){
+    key=k;rows.innerHTML='';
+    ans.forEach((a,i)=>{const d=document.createElement('div');d.className='row';
+      d.innerHTML='<span class="n">'+(i+1)+'</span><span class="t"></span><span class="p"></span>';rows.appendChild(d)});
+  }
+  ans.forEach((a,i)=>{
+    const d=rows.children[i];if(!d)return;
+    const on=d.classList.contains('r');
+    if(a.r&&!on){d.classList.add('r');d.children[1].textContent=a.t;d.children[2].textContent=a.p}
+    if(!a.r&&on){d.classList.remove('r');d.children[1].textContent='';d.children[2].textContent=''}
+  });
+  $('strk').innerHTML=Array(Math.min(s.strikes||0,3)).fill('<b class="x">X</b>').join('');
+  if(lastEv===null)lastEv=s.ev?s.ev.n:0;
+  else if(s.ev&&s.ev.n!==lastEv){lastEv=s.ev.n;if(s.ev.k==='strike')flashX(s.ev.c||1)}
+}
+function flashX(c){
+  const b=$('bigx');b.textContent='X'.repeat(Math.min(c,3));b.style.display='flex';
+  setTimeout(()=>b.style.display='none',1500);
+}
 
-    context.addCustomMessageListener(NAMESPACE, (event) => {
-      document.getElementById('texto').textContent = event.data.texto;
-    });
-
-    const options = new cast.framework.CastReceiverOptions();
-    options.disableIdleTimeout = true;   // evita que se cierre sola
-    options.customNamespaces = {
-      [NAMESPACE]: cast.framework.system.MessageType.JSON
-    };
-    context.start(options);
-  </script>
-</body>
-</html>
+if(location.hash==='#demo'){            // vista previa en el navegador
+  const d={curtain:false,t1:{name:'Cordova',pts:0},t2:{name:'Ramirez',pts:0},turn:3,show:true,qShow:true,bank:0,strikes:0,
+    q:'ADEMAS DE LA CABEZA, EN DONDE MAS TE SALE PELO',
+    ans:[{t:'AXILAS',p:44},{t:'PIERNAS',p:20},{t:'PECHO',p:19},{t:'CARA/BARBILLA',p:8},{t:'PANZA',p:4}]};
+  render(d);
+  addEventListener('keydown',e=>{
+    const i=parseInt(e.key);
+    if(i>=1&&i<=d.ans.length)d.ans[i-1].r=!d.ans[i-1].r;
+    if(e.key==='x'){d.strikes=(d.strikes%3)+1;d.ev={n:Date.now(),k:'strike',c:d.strikes}}
+    if(e.key==='c')d.curtain=!d.curtain;
+    if(e.key==='t')d.turn=(d.turn+1)%4;
+    d.bank=d.ans.reduce((a,x)=>a+(x.r?x.p:0),0);
+    render(d);
+  });
+}else if(window.cast&&cast.framework){
+  const ctx=cast.framework.CastReceiverContext.getInstance();
+  ctx.addCustomMessageListener(NS,e=>render(e.data));
+  const o=new cast.framework.CastReceiverOptions();
+  o.disableIdleTimeout=true;
+  o.customNamespaces={[NS]:cast.framework.system.MessageType.JSON};
+  ctx.start(o);
+  render({curtain:true});
+}
+</script></body></html>
