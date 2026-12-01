@@ -186,14 +186,7 @@ function final(s,P){
 function render(s){
   if(typeof s==='string')s=JSON.parse(s);
   const P=prev;prev=s;cur=s;
-  $('curtain').classList.toggle('up',!s.curtain);
-  const k=s.show?s.q:null;
-  if(k!==key){key=k;build(s.show?(s.ans||[]).length:0)}
-  if(s.show)setRows(s.ans||[]);
-  {const qt=$('qtxt'),tx=s.qShow&&s.show?(s.q||''):'';st(qt,tx);qt.style.display=tx?'block':'none'}
-  if(!k3)for(let i=0;i<3;i++)$('k'+i).style.display=i<(s.strikes||0)?'block':'none';
-  if(s.phase!=='WON')win=null;
-  final(s,P);
+  // Los sonidos van primero: así no esperan a que se terminen de dibujar las filas (el Chromecast viejo es lento)
   if(P){
     if(!P.fin&&s.fin)snd('RoundWin');
     if(P.phase==='IDLE'&&s.phase==='WAIT_TURN'){snd('NewGame');poster(s.mult)}
@@ -204,10 +197,18 @@ function render(s){
       setTimeout(()=>{if(win===w){snd('RoundWin');startWin(w)}},800);
     }
   }
-  if(lastEv===null)lastEv=s.ev?s.ev.n:0;
-  else if(s.ev&&s.ev.n!==lastEv){lastEv=s.ev.n;if(s.ev.k==='strike')flashX(s.ev.c)}
   if(lastSnd===null)lastSnd=s.snd?s.snd.n:0;
   else if(s.snd&&s.snd.n!==lastSnd){lastSnd=s.snd.n;if(s.snd.k==='repeated')snd('Repeated')}
+  if(lastEv===null)lastEv=s.ev?s.ev.n:0;
+  else if(s.ev&&s.ev.n!==lastEv){lastEv=s.ev.n;if(s.ev.k==='strike')flashX(s.ev.c)}
+  $('curtain').classList.toggle('up',!s.curtain);
+  const k=s.show?s.q:null;
+  if(k!==key){key=k;build(s.show?(s.ans||[]).length:0)}
+  if(s.show)setRows(s.ans||[]);
+  {const qt=$('qtxt'),tx=s.qShow&&s.show?(s.q||''):'';st(qt,tx);qt.style.display=tx?'block':'none'}
+  if(!k3)for(let i=0;i<3;i++)$('k'+i).style.display=i<(s.strikes||0)?'block':'none';
+  if(s.phase!=='WON')win=null;
+  final(s,P);
   draw();
 }
 
@@ -239,4 +240,4 @@ if(location.hash==='#demo'){            // vista previa en el navegador
   ctx.start(o);
   render({curtain:true});
 }
-</script></body></html>
+</script></body></html
