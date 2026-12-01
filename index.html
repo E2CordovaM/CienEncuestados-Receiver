@@ -171,7 +171,7 @@ function draw(){
     if(fh)p.style.visibility='hidden';
     setFam(k,on?(blink?2:1):0);
   });
-  {const T=$('tmr'),on=s.timer>=0&&!s.fin;T.style.display=on?'flex':'none';if(on){T.style.left=(s.turn===1?14:1136)+'px';st(T,s.timer);T.style.color=T.style.borderColor=s.timer<=2?'#f33':'#ff0'}}
+  {const T=$('tmr'),on=s.timer>0&&!s.fin;T.style.display=on?'flex':'none';if(on){T.style.left=(s.turn===1?14:1136)+'px';st(T,s.timer);{const m=s.tmax||5,r=m>1?Math.max(0,Math.min(1,(s.timer-1)/(m-1))):0;T.style.color=T.style.borderColor='rgb(255,'+Math.round(255*r)+',0)'}}}
   {const t=$('ftxt');if(t)t.style.visibility=finOn()?'visible':'hidden'}
   const b=$('bank');
   b.style.display=s.show?'flex':'none';
