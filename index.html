@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>100 Mexicanos Dijeron</title>
+<html lang="es"><head><meta charset="utf-8"><title>100 Encuestados</title>
 <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
 <style>
 /* La fuente se carga desde LED_Board-7.ttf (debe estar en el mismo repositorio) */
@@ -63,7 +63,7 @@ body.t2 #stage{background:#000!important}
  <div class="a" id="final"><div id="ftxt"></div></div>
 </div>
 <script>
-const NS='urn:x-cast:com.example.gamenightcast',$=i=>document.getElementById(i);
+const NS='urn:x-cast:com.eecm.cienencuestados',$=i=>document.getElementById(i);
 ['BoardON','FamOFF','FamON1','FamON2','Game','GameX2','GameX3','Logo','Strike'].forEach(n=>{new Image().src='Img_'+n+'.png'});
 // Sonidos. MODO_AUDIO: 'webaudio' (se decodifican al inicio) o 'element' (elementos <audio> precargados).
 // Si suenan trabados, cambia el modo, sube el archivo a GitHub y prueba de nuevo.
@@ -236,6 +236,8 @@ if(location.hash==='#demo'){            // vista previa en el navegador
     if(e.key==='t')d.turn=(d.turn+1)%4;
     if(e.key==='r')d.snd={n:Date.now(),k:'repeated'};
     if(e.key==='m')d.mult=(d.mult%3)+1;
+    if(e.key==='k'){d.tmax=5;d.timer=(d.timer===undefined||d.timer<=1)?5:d.timer-1}   // contador: cada tecla baja un segundo (1 = ya no hay más, vuelve a 5)
+    if(e.key==='l')d.timer=-1;
     if(e.key==='g'){d.phase=d.phase==='IDLE'?'WAIT_TURN':'IDLE';d.show=d.phase!=='IDLE';d.ans.forEach(a=>a.r=false);d.bank=0}
     if(e.key==='w'){d.phase='WON';d.t1.pts+=d.bank;d.turn=1}
     if(e.key!=='w')d.bank=d.ans.reduce((a,x)=>a+(x.r?x.p:0),0);
