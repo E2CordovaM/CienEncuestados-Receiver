@@ -80,7 +80,11 @@ function tono(n){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContex
   o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.6)}catch(e){console.log(e)}}
 const B={},E={};let ac=null;
 if(MODO_AUDIO==='webaudio'){
-  try{ac=new(window.AudioContext||window.webkitAudioContext)();
+  try{ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+    // Mantiene la salida de audio despierta con un ruido inaudible, para que el primer sonido no tarde en arrancar
+    try{const kb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),kd=kb.getChannelData(0);for(let i=0;i<kd.length;i++)kd[i]=(Math.random()*2-1)*0.0005;
+      const ks=ac.createBufferSource(),kg=ac.createGain();ks.buffer=kb;ks.loop=true;kg.gain.value=1;ks.connect(kg);kg.connect(ac.destination);ks.start(0)}catch(e){}
+    
     NAMES.forEach(n=>fetch(srcOf(n)).then(r=>r.arrayBuffer()).then(x=>ac.decodeAudioData(x))
       .then(d=>{B[n]=d;console.log('snd ok',n,d.sampleRate+'Hz',d.duration.toFixed(2)+'s')})
       .catch(e=>console.log('snd error',n,e)))}catch(e){console.log('audio error',e)}
