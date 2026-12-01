@@ -19,10 +19,12 @@ body.t1 .fam{display:none!important}
 body.t2 .fam,body.t2 #logo,body.t2 .sk,body.t2 #bigx,body.t2 #poster{display:none!important}
 body.t2 #stage{background:#000!important}
 /* Cuadro de cada equipo: nombre arriba y puntaje abajo, dentro del interior negro del marco */
-#n1,#n2{background:transparent;text-align:center;top:344px;width:160px;height:44px;align-items:flex-end;font-size:18px;line-height:1.1;white-space:normal;z-index:2}
-#n1{left:94px}#n2{left:1026px}
-#s1,#s2{background:transparent;top:388px;width:160px;height:40px;align-items:center;font-size:34px;z-index:2}
-#s1{left:94px}#s2{left:1026px}
+#n1,#n2{background:transparent;text-align:center;top:346px;width:148px;height:42px;align-items:center;font-size:18px;line-height:1.1;white-space:normal;z-index:3}
+#b1,#b2{top:342px;width:160px;height:87px;background:#000;z-index:2}   /* fondo negro del cuadro: tapa el brillo de los focos */
+#b1{left:95px}#b2{left:1027px}
+#n1{left:101px}#n2{left:1033px}
+#s1,#s2{background:transparent;top:388px;width:148px;height:40px;align-items:center;font-size:34px;z-index:3}
+#s1{left:101px}#s2{left:1033px}
 /* Banco: dentro del arco negro de arriba (fondo transparente porque el arco ya es negro) */
 #bank{left:569px;top:160px;width:134px;height:68px;font-size:32px;background:transparent;z-index:2}
 #bmul{position:absolute;left:569px;top:194px;width:134px;height:20px;line-height:20px;text-align:center;font-size:15px;color:#ff0;background:transparent;z-index:2;display:none;overflow:hidden}
@@ -46,7 +48,8 @@ body.t2 #stage{background:#000!important}
  <img class="a fam" id="f2" style="left:984.9px;top:304.9px;width:240.8px;height:162.8px" src="Img_FamOFF.png">
  <img class="a fam hid" id="f2a" style="left:973.4px;top:291.9px;width:264.2px;height:188.2px" src="Img_FamON1.png">
  <img class="a fam hid" id="f2b" style="left:973.4px;top:291.9px;width:264.2px;height:188.2px" src="Img_FamON2.png">
- <div id="meas" class="a" style="visibility:hidden;left:0;top:0;width:160px;line-height:1.1;white-space:normal;text-align:center;overflow-wrap:anywhere"></div>
+ <div id="meas" class="a" style="visibility:hidden;left:0;top:0;width:148px;line-height:1.1;white-space:normal;text-align:center;overflow-wrap:anywhere"></div>
+ <div class="a" id="b1"></div><div class="a" id="b2"></div>
  <div class="lb c" id="n1"></div><div class="lb c" id="n2"></div>
  <div class="lb c" id="s1"></div><div class="lb c" id="s2"></div>
  <div class="lb c" id="bank"></div>
@@ -155,7 +158,7 @@ function setFam(k,m){const o=$('f'+k);if(o._m===m)return;o._m=m;
 function fitName(n,nm){            // el nombre puede ir en 1 o 2 renglones: se elige la letra más grande que cabe (se mide aparte, sin depender del cuadro)
   const key=nm+'|'+document.fonts.status;if(n._fk===key)return;n._fk=key;
   const m=$('meas');m.textContent=nm||' ';let f=20;
-  for(;f>11;f--){m.style.fontSize=f+'px';if(m.scrollWidth<=m.clientWidth&&m.offsetHeight<=44)break}
+  for(;f>11;f--){m.style.fontSize=f+'px';if(m.scrollWidth<=m.clientWidth&&m.offsetHeight<=42)break}
   n.style.fontSize=f+'px'}
 function fitQ(q,tx){const key=tx+'|'+document.fonts.status;if(q._fk===key)return;q._fk=key;
   let f=26;q.style.fontSize=f+'px';
