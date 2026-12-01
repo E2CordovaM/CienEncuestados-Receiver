@@ -72,7 +72,7 @@ const SND_EXT='mp3';   // 'wav' o 'mp3' (los mp3 ligeros van en la carpeta sonid
 const NAMES=['Buzzer','Correct','NewGame','RoundWin','Strike','Repeated'];
 const srcOf=n=>'Snd_'+n+'.'+SND_EXT;
 // PRUEBA DE AUDIO: true = en lugar de los archivos, suena un pitido sintético (para saber si el problema son los archivos o el Chromecast)
-const TEST_TONO=true;
+const TEST_TONO=false;
 const TONOS={Buzzer:150,Correct:880,NewGame:523,RoundWin:660,Strike:110,Repeated:1200};
 function tono(n){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
   const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=TONOS[n]||440;o.type='square';
