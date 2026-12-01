@@ -19,9 +19,9 @@ body.t1 .fam{display:none!important}
 body.t2 .fam,body.t2 #logo,body.t2 .sk,body.t2 #bigx,body.t2 #poster{display:none!important}
 body.t2 #stage{background:#000!important}
 /* Cuadro de cada equipo: nombre arriba y puntaje abajo, dentro del interior negro del marco */
-#n1,#n2{text-align:center;top:342px;width:160px;height:52px;font-size:18px;line-height:1.1;white-space:normal;z-index:2}
+#n1,#n2{text-align:center;top:333px;width:160px;height:48px;align-items:flex-end;font-size:18px;line-height:1.1;white-space:normal;z-index:2}
 #n1{left:94px}#n2{left:1026px}
-#s1,#s2{top:394px;width:160px;height:36px;font-size:28px;z-index:2}
+#s1,#s2{top:381px;width:160px;height:36px;align-items:flex-start;font-size:28px;z-index:2}
 #s1{left:94px}#s2{left:1026px}
 /* Banco: dentro del arco negro de arriba (fondo transparente porque el arco ya es negro) */
 #bank{left:569px;top:160px;width:134px;height:68px;font-size:32px;background:transparent;z-index:2}
@@ -171,7 +171,7 @@ function draw(){
     if(fh)p.style.visibility='hidden';
     setFam(k,on?(blink?2:1):0);
   });
-  {const T=$('tmr'),on=s.timer>0&&!s.fin;T.style.display=on?'flex':'none';if(on){T.style.left=(s.turn===1?14:1136)+'px';st(T,s.timer);{const m=s.tmax||5,r=m>1?Math.max(0,Math.min(1,(s.timer-1)/(m-1))):0;T.style.color=T.style.borderColor='rgb(255,'+Math.round(255*r)+',0)'}}}
+  {const T=$('tmr'),on=s.timer>0&&!s.fin;T.style.display=on?'flex':'none';if(on){T.style.left=(s.turn===1?14:1136)+'px';st(T,s.timer);{const m=s.tmax||5,C=['#ffff00','#ffc000','#ff8000','#ff4000','#ff0000'],i=m>1?Math.round(Math.max(0,Math.min(1,(m-s.timer)/(m-1)))*4):4;T.style.color=T.style.borderColor=C[i]}}}
   {const t=$('ftxt');if(t)t.style.visibility=finOn()?'visible':'hidden'}
   const b=$('bank');
   b.style.display=s.show?'flex':'none';
