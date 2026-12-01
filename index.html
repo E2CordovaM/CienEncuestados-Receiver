@@ -19,10 +19,10 @@ body.t1 .fam{display:none!important}
 body.t2 .fam,body.t2 #logo,body.t2 .sk,body.t2 #bigx,body.t2 #poster{display:none!important}
 body.t2 #stage{background:#000!important}
 /* Cuadro de cada equipo: nombre arriba y puntaje abajo, dentro del interior negro del marco */
-#n1,#n2{text-align:center;top:317px;width:160px;height:52px;font-size:18px;line-height:1.1;white-space:normal;z-index:2}
-#n1{left:64px}#n2{left:1056px}
-#s1,#s2{top:369px;width:160px;height:36px;font-size:28px;z-index:2}
-#s1{left:64px}#s2{left:1056px}
+#n1,#n2{text-align:center;top:342px;width:160px;height:52px;font-size:18px;line-height:1.1;white-space:normal;z-index:2}
+#n1{left:94px}#n2{left:1026px}
+#s1,#s2{top:394px;width:160px;height:36px;font-size:28px;z-index:2}
+#s1{left:94px}#s2{left:1026px}
 /* Banco: dentro del arco negro de arriba (fondo transparente porque el arco ya es negro) */
 #bank{left:569px;top:160px;width:134px;height:68px;font-size:32px;background:transparent;z-index:2}
 #bmul{position:absolute;left:569px;top:194px;width:134px;height:20px;line-height:20px;text-align:center;font-size:15px;color:#ff0;background:transparent;z-index:2;display:none;overflow:hidden}
@@ -31,7 +31,7 @@ body.t2 #stage{background:#000!important}
 .sk{width:44px;height:50px;top:497px;object-fit:contain;background:#000;z-index:3;display:none}
 #bigx,#poster{left:391px;top:245px;width:493px;height:241px;object-fit:contain;background:#000;display:none}
 #poster{z-index:6}#bigx{z-index:7}
-#tmr{left:1166px;top:14px;width:98px;height:80px;font-size:54px;z-index:9;border:3px solid #ff0;border-radius:10px;display:none}
+#tmr{left:1136px;top:14px;width:130px;height:80px;font-size:54px;z-index:9;border:3px solid #ff0;border-radius:10px;display:none;text-align:center;padding:0}
 #qtxt:empty{display:none}
 #qtxt{left:0;top:672px;width:1280px;height:40px;line-height:40px;white-space:nowrap;overflow:hidden;text-align:center;font-size:26px;color:#fff;background:rgba(0,0,0,.6);z-index:4}
 #curtain{left:0;top:0;width:1280px;height:720px;z-index:10;background:#000 url(Img_Logo.png) center/contain no-repeat;transition:transform .8s linear}
@@ -40,12 +40,12 @@ body.t2 #stage{background:#000!important}
 #ftxt{font-size:38px;line-height:1.4;color:#ff0;white-space:pre-line;padding:0 10px}
 </style></head><body>
 <div id="stage">
- <img class="a fam" id="f1" style="left:23.4px;top:279.9px;width:240.8px;height:162.8px" src="Img_FamOFF.png">
- <img class="a fam hid" id="f1a" style="left:11.9px;top:266.9px;width:264.2px;height:188.2px" src="Img_FamON1.png">
- <img class="a fam hid" id="f1b" style="left:11.9px;top:266.9px;width:264.2px;height:188.2px" src="Img_FamON2.png">
- <img class="a fam" id="f2" style="left:1014.9px;top:279.9px;width:240.8px;height:162.8px" src="Img_FamOFF.png">
- <img class="a fam hid" id="f2a" style="left:1003.4px;top:266.9px;width:264.2px;height:188.2px" src="Img_FamON1.png">
- <img class="a fam hid" id="f2b" style="left:1003.4px;top:266.9px;width:264.2px;height:188.2px" src="Img_FamON2.png">
+ <img class="a fam" id="f1" style="left:53.4px;top:304.9px;width:240.8px;height:162.8px" src="Img_FamOFF.png">
+ <img class="a fam hid" id="f1a" style="left:41.9px;top:291.9px;width:264.2px;height:188.2px" src="Img_FamON1.png">
+ <img class="a fam hid" id="f1b" style="left:41.9px;top:291.9px;width:264.2px;height:188.2px" src="Img_FamON2.png">
+ <img class="a fam" id="f2" style="left:984.9px;top:304.9px;width:240.8px;height:162.8px" src="Img_FamOFF.png">
+ <img class="a fam hid" id="f2a" style="left:973.4px;top:291.9px;width:264.2px;height:188.2px" src="Img_FamON1.png">
+ <img class="a fam hid" id="f2b" style="left:973.4px;top:291.9px;width:264.2px;height:188.2px" src="Img_FamON2.png">
  <div class="lb c" id="n1"></div><div class="lb c" id="n2"></div>
  <div class="lb c" id="s1"></div><div class="lb c" id="s2"></div>
  <div class="lb c" id="bank"></div>
@@ -171,7 +171,7 @@ function draw(){
     if(fh)p.style.visibility='hidden';
     setFam(k,on?(blink?2:1):0);
   });
-  {const T=$('tmr'),on=s.timer>=0&&!s.fin;T.style.display=on?'flex':'none';if(on){st(T,s.timer);T.style.color=T.style.borderColor=s.timer<=2?'#f33':'#ff0'}}
+  {const T=$('tmr'),on=s.timer>=0&&!s.fin;T.style.display=on?'flex':'none';if(on){T.style.left=(s.turn===1?14:1136)+'px';st(T,s.timer);T.style.color=T.style.borderColor=s.timer<=2?'#f33':'#ff0'}}
   {const t=$('ftxt');if(t)t.style.visibility=finOn()?'visible':'hidden'}
   const b=$('bank');
   b.style.display=s.show?'flex':'none';
