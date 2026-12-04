@@ -110,10 +110,23 @@ function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);
   $('stage').style.transform=`translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`}
 addEventListener('resize',fit);fit();
 
+// Raya continua de guiones bajos: se mide con la fuente real (LED) para que ocupe el mismo ancho que antes
+let UL='_'.repeat(23);
+function calcUL(){
+  try{
+    const c=document.createElement('canvas').getContext('2d');
+    c.font="19px 'LEDBoard','Courier New',monospace";
+    const w1=c.measureText('_').width,wt=c.measureText('_ '.repeat(12).trim()).width;
+    if(w1>0&&wt>0)UL='_'.repeat(Math.max(10,Math.round(wt/w1)));
+  }catch(e){}
+}
+calcUL();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{
+  calcUL();document.querySelectorAll('#rows .L').forEach(e=>{e.textContent=e.dataset.n+' '+UL})});
 function build(n){
   const R=$('rows');R.innerHTML='';
   for(let i=0;i<n&&i<6;i++)R.insertAdjacentHTML('beforeend',
-    `<div class="lb L" style="left:412px;top:${Y[i]}px;width:459px">${i+1} ${'_ '.repeat(12).trim()}</div>`+
+    `<div class="lb L" data-n="${i+1}" style="left:412px;top:${Y[i]}px;width:459px">${i+1} ${UL}</div>`+
     `<div class="lb A" style="left:${443+DX}px;top:${Y[i]}px"></div>`+
     `<div class="lb P" style="left:832px;top:${YP[i]}px">_ _</div>`);
 }
