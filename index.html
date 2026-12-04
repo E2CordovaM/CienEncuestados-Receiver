@@ -92,7 +92,8 @@ if(MODO_AUDIO==='webaudio'){
       .then(d=>{B[n]=d;console.log('snd ok',n,d.sampleRate+'Hz',d.duration.toFixed(2)+'s')})
       .catch(e=>console.log('snd error',n,e)))}catch(e){console.log('audio error',e)}
 }else NAMES.forEach(n=>{const a=new Audio(srcOf(n));a.preload='auto';a.load();E[n]=a});
-function snd(n){if(TEST_TONO){tono(n);return}try{
+function snd(n){if(cur&&cur.sndTv===false)return;   // el teléfono decidió que la TV no suene
+  if(TEST_TONO){tono(n);return}try{
   if(ac&&B[n]){if(ac.state==='suspended')ac.resume();const s=ac.createBufferSource();s.buffer=B[n];s.connect(ac.destination);s.start(0)}
   else if(E[n]){E[n].currentTime=0;E[n].play().catch(()=>{})}
   else new Audio(srcOf(n)).play().catch(()=>{})}catch(e){console.log(e)}}
