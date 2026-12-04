@@ -248,9 +248,9 @@ function render(s){
 }
 
 if(location.hash==='#demo'){            // vista previa en el navegador
-  const d={curtain:false,t1:{name:'Cordova',pts:0},t2:{name:'Ramirez',pts:0},turn:3,show:true,qShow:true,bank:0,strikes:0,
-    phase:'PLAY',mult:1,q:'ADEMAS DE LA CABEZA, EN DONDE MAS TE SALE PELO',
-    ans:[{t:'AXILAS',p:44},{t:'PIERNAS',p:20},{t:'PECHO',p:19},{t:'CARA/BARBILLA',p:8},{t:'PANZA',p:4}]};
+  const d={curtain:false,t1:{name:'Lopez',pts:52},t2:{name:'Ramirez',pts:75},turn:3,show:true,qShow:false,bank:0,strikes:0,
+    phase:'PLAY',mult:1,q:'PARIENTE POLITICO CON EL QUE TE ESFUERZAS PARA LLEVARTE BIEN',
+    ans:[{t:'SUEGROS',p:59},{t:'CUÑADOS',p:25},{t:'YERNO',p:5},{t:'NUERA',p:3}]};
   render(JSON.parse(JSON.stringify(d)));
   addEventListener('keydown',e=>{
     const i=parseInt(e.key);
