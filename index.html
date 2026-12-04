@@ -39,7 +39,7 @@ body.t2 #stage{background:#000!important}
 #curtain{left:0;top:0;width:1280px;height:720px;z-index:10;background:#000 url(Img_Logo.png) center/contain no-repeat;transition:transform .8s linear}
 #curtain.up{transform:translateY(-100%)}
 #final{left:391px;top:245px;width:493px;height:241px;z-index:8;background:#000;display:none;align-items:center;justify-content:center;text-align:center}
-#ftxt{font-size:38px;line-height:1.4;color:#ff0;white-space:pre-line;padding:0 10px}
+#ftxt{font-size:52px;line-height:1.25;max-width:100%;color:#ff0;white-space:pre-line;padding:0 10px}
 </style></head><body>
 <div id="stage">
  <img class="a fam" id="f1" style="left:53.4px;top:304.9px;width:240.8px;height:162.8px" src="Img_FamOFF.png">
@@ -189,9 +189,9 @@ function draw(){
   M.style.display=mm&&s.show&&!off?'block':'none';st(M,mm);
 }
 setInterval(()=>{blink^=1;draw()},250);
-// Pantalla final: el texto y el puntaje del ganador parpadean 3 s (medio segundo encendido / apagado) y luego quedan fijos
+// Pantalla final: el texto y el puntaje del ganador parpadean 6 veces = 6 s (medio segundo encendido / apagado) y luego quedan fijos
 let finT0=0;
-function finOn(){return !finT0||Date.now()-finT0>=3000||Math.floor((Date.now()-finT0)/500)%2===0}
+function finOn(){return !finT0||Date.now()-finT0>=6000||Math.floor((Date.now()-finT0)/500)%2===0}
 function final(s,P){
   const f=s.fin||0,F=$('final');
   if(!f){F.style.display='none';finT0=0;return}
@@ -199,6 +199,9 @@ function final(s,P){
   const n=k=>((s['t'+k]||{}).name||'');
   st($('ftxt'),f===3?(n(1)+' y '+n(2)+'\n¡Empate!'):(n(f)+'\n¡Ganador!'));
   F.style.display='flex';
+  {const t=$('ftxt'),k=t.textContent+'|'+document.fonts.status;   // letra lo más grande posible sin salirse del cuadro negro
+   if(t._fk!==k){t._fk=k;let z=58;t.style.fontSize=z+'px';
+     while(z>18&&(t.offsetHeight>F.clientHeight-16||t.scrollWidth>F.clientWidth-20)){z--;t.style.fontSize=z+'px'}}}
 }
 
 function render(s){
