@@ -111,13 +111,14 @@ function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);
 addEventListener('resize',fit);fit();
 
 // Raya continua de guiones bajos: se mide con la fuente real (LED) para que ocupe el mismo ancho que antes
-let UL='_'.repeat(23);
+const EXTRA=3;   // guiones de más en la raya de cada respuesta
+let UL='_'.repeat(23+EXTRA);
 function calcUL(){
   try{
     const c=document.createElement('canvas').getContext('2d');
     c.font="19px 'LEDBoard','Courier New',monospace";
     const w1=c.measureText('_').width,wt=c.measureText('_ '.repeat(12).trim()).width;
-    if(w1>0&&wt>0)UL='_'.repeat(Math.max(10,Math.round(wt/w1)));
+    if(w1>0&&wt>0)UL='_'.repeat(Math.max(10,Math.round(wt/w1))+EXTRA);
   }catch(e){}
 }
 calcUL();
@@ -128,7 +129,7 @@ function build(n){
   for(let i=0;i<n&&i<6;i++)R.insertAdjacentHTML('beforeend',
     `<div class="lb L" data-n="${i+1}" style="left:412px;top:${Y[i]}px;width:459px">${i+1} ${UL}</div>`+
     `<div class="lb A" style="left:${443+DX}px;top:${Y[i]}px"></div>`+
-    `<div class="lb P" style="left:832px;top:${YP[i]}px">_ _</div>`);
+    `<div class="lb P" style="left:832px;top:${YP[i]}px">__</div>`);
 }
 function setRows(ans){
   const R=$('rows');
@@ -138,7 +139,7 @@ function setRows(ans){
     if(a.r&&!on){A.dataset.r='1';A.textContent=a.t;A.style.width=(420-DX)+'px';
       setTimeout(()=>{if(A.dataset.r==='1')P.textContent=a.p},350)}
     if(!a.r&&on){A.dataset.r='0';A.classList.add('nt');A.style.width='0';A.textContent='';
-      P.textContent='_ _';void A.offsetWidth;A.classList.remove('nt')}
+      P.textContent='__';void A.offsetWidth;A.classList.remove('nt')}
   });
 }
 function poster(m){
