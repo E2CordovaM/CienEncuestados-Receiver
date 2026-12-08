@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>100 Encuestados</title>
-<script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+<!-- El SDK de Cast se carga desde GitHub Pages (https) o en un Chromecast; con el servidor local del teléfono (http) no hace falta ni necesita internet -->
+<script>if(location.protocol!=='http:'||/CrKey/.test(navigator.userAgent))document.write('<script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"><\/script>')</script>
 <style>
 /* La fuente se carga desde LED_Board-7.ttf (debe estar en el mismo repositorio) */
 @font-face{font-family:'LEDBoard';src:local('LED Board-7'),url('LED_Board-7.ttf') format('truetype')}
@@ -38,6 +39,11 @@ body.t2 #stage{background:#000!important}
 #qtxt{left:0;top:672px;width:1280px;height:40px;line-height:40px;white-space:nowrap;overflow:hidden;text-align:center;font-size:26px;color:#fff;background:rgba(0,0,0,.6);z-index:4}
 #curtain{left:0;top:0;width:1280px;height:720px;z-index:10;background:#000 url(Img_Logo.png) center/contain no-repeat;transition:transform .8s linear}
 #curtain.up{transform:translateY(-100%)}
+/* Modo navegador: avisos de conexión y botón de inicio */
+#net{position:fixed;left:0;right:0;top:0;padding:10px 16px;background:rgba(0,0,0,.85);color:#ff0;font:20px 'Courier New',monospace;
+  z-index:50;display:none;justify-content:center;text-align:center}
+#go{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;cursor:pointer}
+#go span{border:4px solid #ff0;border-radius:14px;padding:22px 34px;color:#ff0;font:bold 30px 'Courier New',monospace;text-align:center}
 #final{left:391px;top:245px;width:493px;height:241px;z-index:8;background:#000;display:none;align-items:center;justify-content:center;text-align:center}
 #ftxt{font-size:52px;line-height:1.25;max-width:100%;color:#ff0;white-space:pre-line;padding:0 10px}
 </style></head><body>
@@ -66,6 +72,8 @@ body.t2 #stage{background:#000!important}
  <div class="a" id="curtain"></div>
  <div class="a" id="final"><div id="ftxt"></div></div>
 </div>
+<div id="net"></div>
+<div id="go"><span>TOCA AQUÍ PARA INICIAR<br>LA PANTALLA</span></div>
 <script>
 const NS='urn:x-cast:com.eecm.cienencuestados',$=i=>document.getElementById(i);
 ['BoardON','FamOFF','FamON1','FamON2','Game','GameX2','GameX3','Logo','Strike'].forEach(n=>{new Image().src='Img_'+n+'.png'});
@@ -276,5 +284,30 @@ if(location.hash==='#demo'){            // vista previa en el navegador
   o.customNamespaces={[NS]:cast.framework.system.MessageType.JSON};
   ctx.start(o);
   render({curtain:true});
+}else{
+  // Modo navegador: el teléfono sirve esta página y manda el estado por WebSocket (misma red local, sin internet)
+  const note=$('net'),go=$('go');
+  const say=t=>{note.textContent=t;note.style.display=t?'flex':'none'};
+  if(location.protocol!=='http:'){
+    say('Abre la dirección que muestra la app en el teléfono (botón QR).');
+  }else{
+    render({curtain:true});
+    go.style.display='flex';          // un toque activa el audio y la pantalla completa
+    go.onclick=()=>{
+      go.style.display='none';
+      try{if(ac&&ac.state==='suspended')ac.resume()}catch(e){}
+      try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)}catch(e){}
+    };
+    const conn=()=>{
+      let ws;
+      try{ws=new WebSocket('ws://'+location.host+'/ws')}catch(e){setTimeout(conn,2000);return}
+      ws.onopen=()=>say('');
+      ws.onmessage=e=>{try{render(JSON.parse(e.data))}catch(x){console.log(x)}};
+      ws.onclose=()=>{say('Reconectando con el teléfono…');setTimeout(conn,1500)};
+      ws.onerror=()=>{try{ws.close()}catch(e){}};
+    };
+    say('Conectando con el teléfono…');
+    conn();
+  }
 }
 </script></body></html>
