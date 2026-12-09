@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>100 Encuestados</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>100 Encuestados</title>
 <!-- El SDK de Cast se carga desde GitHub Pages (https) o en un Chromecast; con el servidor local del teléfono (http) no hace falta ni necesita internet -->
 <script>if(location.protocol!=='http:'||/CrKey/.test(navigator.userAgent))document.write('<script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"><\/script>')</script>
 <style>
@@ -116,7 +116,7 @@ let lastRx=0,cur=null,prev=null,key=null,lastEv=null,lastSnd=null,blink=0,win=nu
 
 function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);
   $('stage').style.transform=`translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`}
-addEventListener('resize',fit);fit();
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));fit();
 
 // Raya continua de guiones bajos: se mide con la fuente real (LED) para que ocupe el mismo ancho que antes
 const EXTRA=3;   // guiones de más en la raya de cada respuesta
