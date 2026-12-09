@@ -112,7 +112,7 @@ function st(e,v){v=String(v);if(e._v!==v){e._v=v;e.textContent=v}}
   try{const ff=new FontFace('LEDBoard','url("'+encodeURI(f)+'")');await ff.load();document.fonts.add(ff);console.log('font ok',f);break}catch(e){}}})();
 const DX=-5;   // mueve las respuestas: negativo = izquierda, positivo = derecha (en pixeles)
 const Y=[263,299,335,371,407,443],YP=[263,299,335,371,407,446];
-let cur=null,prev=null,key=null,lastEv=null,lastSnd=null,blink=0,win=null,xT=null;
+let lastRx=0,cur=null,prev=null,key=null,lastEv=null,lastSnd=null,blink=0,win=null,xT=null;
 
 function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);
   $('stage').style.transform=`translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`}
@@ -228,6 +228,11 @@ function final(s,P){
 
 function render(s){
   if(typeof s==='string')s=JSON.parse(s);
+  // Tras una desconexión (el teléfono envía el estado cada 2 s) se toma el primer estado como punto de partida:
+  // así no suenan strikes ni otros sonidos por eventos que ya pasaron o por un contador reiniciado
+  const now=Date.now();
+  if(now-lastRx>5000){prev=null;lastEv=null;lastSnd=null}
+  lastRx=now;
   const P=prev;prev=s;cur=s;
   // Los sonidos van primero: así no esperan a que se terminen de dibujar las filas (el Chromecast viejo es lento)
   if(P){
