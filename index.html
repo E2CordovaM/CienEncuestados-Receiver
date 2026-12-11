@@ -4,6 +4,7 @@
 <script>if(location.protocol!=='http:'||/CrKey/.test(navigator.userAgent))document.write('<script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"><\/script>')</script>
 <style>
 /* La fuente se carga desde LED_Board-7.ttf (debe estar en el mismo repositorio) */
+@font-face{font-family:'AdvLED';src:url('Advanced_LED_Board-7.ttf') format('truetype')}
 @font-face{font-family:'LEDBoard';src:local('LED Board-7'),url('LED_Board-7.ttf') format('truetype')}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
@@ -33,7 +34,9 @@ body.t2 #stage{background:#000!important}
 .P{z-index:3;width:40px;text-align:center}
 .sk{width:44px;height:50px;top:497px;object-fit:contain;background:#000;z-index:3;display:none}
 #bigx,#poster{left:391px;top:245px;width:493px;height:241px;object-fit:contain;background:#000;display:none}
-#poster{z-index:6}#bigx{z-index:7}
+#poster{z-index:6;align-items:center;justify-content:center;font-family:'AdvLED','LEDBoard',monospace;color:#ff0;text-align:center;white-space:pre;overflow:hidden}
+#poster span{line-height:1;text-shadow:0 0 14px rgba(255,255,0,.55)}
+#bigx{z-index:7;padding:30px 40px}   /* el cuadro negro conserva su tamaño y la X queda más chica adentro */
 #tmr{left:1136px;top:14px;width:130px;height:80px;font-size:54px;z-index:9;border:3px solid #ff0;border-radius:10px;display:none;text-align:center;padding:0}
 #qtxt:empty{display:none}
 #qtxt{left:0;top:672px;width:1280px;height:40px;line-height:40px;white-space:nowrap;overflow:hidden;text-align:center;font-size:26px;color:#fff;background:rgba(0,0,0,.6);z-index:4}
@@ -65,7 +68,7 @@ body.t2 #stage{background:#000!important}
  <img class="a sk" id="k0" style="left:571px" src="Img_Strike.png">
  <img class="a sk" id="k1" style="left:619px" src="Img_Strike.png">
  <img class="a sk" id="k2" style="left:667px" src="Img_Strike.png">
- <img class="a" id="poster" alt="">
+ <div class="a" id="poster"></div>
  <img class="a" id="bigx" src="Img_Strike.png">
  <div class="lb c" id="tmr"></div>
  <div class="a" id="qtxt" style="display:none"></div>
@@ -76,7 +79,7 @@ body.t2 #stage{background:#000!important}
 <div id="go"><span>TOCA AQUÍ PARA INICIAR<br>LA PANTALLA</span></div>
 <script>
 const NS='urn:x-cast:com.eecm.cienencuestados',$=i=>document.getElementById(i);
-['BoardON','FamOFF','FamON1','FamON2','Game','GameX2','GameX3','Logo','Strike'].forEach(n=>{new Image().src='Img_'+n+'.png'});
+['BoardON','FamOFF','FamON1','FamON2','Logo','Strike'].forEach(n=>{new Image().src='Img_'+n+'.png'});
 // Sonidos. MODO_AUDIO: 'webaudio' (se decodifican al inicio) o 'element' (elementos <audio> precargados).
 // Si suenan trabados, cambia el modo, sube el archivo a GitHub y prueba de nuevo.
 // PRUEBA DE RENDIMIENTO: 0 = todo normal, 1 = sin las imágenes de las familias, 2 = sin ninguna imagen ni fondo
@@ -150,11 +153,20 @@ function setRows(ans){
       P.textContent='__';void A.offsetWidth;A.classList.remove('nt')}
   });
 }
+// Cartel de inicio de ronda: texto en mayúsculas con la fuente del tablero, lo más grande posible dentro del cuadro negro
 function poster(m){
-  const p=$('poster');p.src=['','Img_Game.png','Img_GameX2.png','Img_GameX3.png'][m||1];
-  p.style.display='block';$('rows').style.visibility='hidden';
-  setTimeout(()=>{p.style.display='none';$('rows').style.visibility='visible'},3200);
+  const p=$('poster'),sp=document.createElement('span');
+  sp.textContent=['','¡VAMOS A\nJUGAR!','¡DOBLE!','¡TRIPLE!'][m||1];
+  p.replaceChildren(sp);
+  const show=()=>{
+    p.style.display='flex';$('rows').style.visibility='hidden';
+    let z=170;sp.style.fontSize=z+'px';
+    while(z>20&&(sp.offsetWidth>p.clientWidth-30||sp.offsetHeight>p.clientHeight-10)){z-=2;sp.style.fontSize=z+'px'}
+    setTimeout(()=>{p.style.display='none';$('rows').style.visibility='visible'},3200);
+  };
+  document.fonts.load('100px AdvLED').then(show,show);
 }
+try{document.fonts.load('100px AdvLED')}catch(e){}
 let k3=0;
 function flashX(c){
   snd('Strike');
