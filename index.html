@@ -36,17 +36,16 @@ body.t2 #stage{background:#000!important}
 #bigx,#poster{left:391px;top:245px;width:493px;height:241px;object-fit:contain;background:#000;display:none}
 #poster{z-index:6;align-items:center;justify-content:center;font-family:'AdvLED','LEDBoard',monospace;color:#ff0;text-align:center;white-space:pre;overflow:hidden}
 #poster span{line-height:1;text-shadow:0 0 14px rgba(255,255,0,.55)}
+#reco{left:391px;top:245px;width:493px;height:241px;box-sizing:border-box;padding:0 24px;background:#000;z-index:12;display:none;align-items:center;justify-content:center;text-align:center;font-family:'AdvLED','LEDBoard',monospace;font-size:30px;line-height:1.3;color:#ff0;text-shadow:0 0 10px rgba(255,255,0,.45)}
 #bigx{z-index:7;padding:30px 40px}   /* el cuadro negro conserva su tamaño y la X queda más chica adentro */
-#tmr{left:1136px;top:14px;width:130px;height:80px;font-size:54px;z-index:9;border:3px solid #ff0;border-radius:10px;display:none;text-align:center;padding:0}
+#tmr{font-family:'AdvLED','LEDBoard',monospace;left:1136px;top:14px;width:130px;height:80px;font-size:54px;z-index:9;border:3px solid #ff0;border-radius:10px;display:none;text-align:center;padding:0}
 #qtxt:empty{display:none}
 #qtxt{left:0;top:672px;width:1280px;height:40px;line-height:40px;white-space:nowrap;overflow:hidden;text-align:center;font-size:26px;color:#fff;background:rgba(0,0,0,.6);z-index:4}
 #curtain{left:0;top:0;width:1280px;height:720px;z-index:10;background:#000 url(Img_Logo.png) center/contain no-repeat;transition:transform .8s linear}
 #curtain.up{transform:translateY(-100%)}
 /* Modo navegador: avisos de conexión y botón de inicio */
-#net{position:fixed;left:0;right:0;top:0;padding:10px 16px;background:rgba(0,0,0,.85);color:#ff0;font:20px 'Courier New',monospace;
-  z-index:50;display:none;justify-content:center;text-align:center}
-#go{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;cursor:pointer}
-#go span{border:4px solid #ff0;border-radius:14px;padding:22px 34px;color:#ff0;font:bold 30px 'Courier New',monospace;text-align:center}
+#go{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;background:#000;display:none;align-items:center;justify-content:center;cursor:pointer}
+#go span{border:4px solid #ff0;border-radius:14px;padding:22px 34px;color:#ff0;font:34px 'AdvLED','LEDBoard',monospace;line-height:1.3;text-align:center;text-shadow:0 0 10px rgba(255,255,0,.45)}
 #final{left:391px;top:245px;width:493px;height:241px;z-index:8;background:#000;display:none;align-items:center;justify-content:center;text-align:center}
 #ftxt{font-size:52px;line-height:1.25;max-width:100%;color:#ff0;white-space:pre-line;padding:0 10px}
 </style></head><body>
@@ -69,13 +68,13 @@ body.t2 #stage{background:#000!important}
  <img class="a sk" id="k1" style="left:619px" src="Img_Strike.png">
  <img class="a sk" id="k2" style="left:667px" src="Img_Strike.png">
  <div class="a" id="poster"></div>
+ <div class="a" id="reco"></div>
  <img class="a" id="bigx" src="Img_Strike.png">
  <div class="lb c" id="tmr"></div>
  <div class="a" id="qtxt" style="display:none"></div>
  <div class="a" id="curtain"></div>
  <div class="a" id="final"><div id="ftxt"></div></div>
 </div>
-<div id="net"></div>
 <div id="go"><span>TOCA AQUÍ PARA INICIAR<br>LA PANTALLA</span></div>
 <script>
 const NS='urn:x-cast:com.eecm.cienencuestados',$=i=>document.getElementById(i);
@@ -202,7 +201,7 @@ function draw(){
   const s=cur;if(!s)return;
   const off=win&&win.started&&!win.done&&win.n%2===1;
   [1,2].forEach(k=>{
-    const t=s['t'+k]||{},on=s.fin>0?(s.fin===k||s.fin===3):(s.turn===k||s.turn===3);
+    const t=s['t'+k]||{},on=s.blinkTeam>0?(s.blinkTeam===k&&s.blinkOn):s.fin>0?(s.fin===k||s.fin===3):(s.turn===k||s.turn===3);
     let pts=t.pts??0;if(win&&win.t===k&&!win.done)pts=win.old;
     const n=$('n'+k),p=$('s'+k),hide=off&&win.t===k;
     const nm=t.name||'';st(n,nm);st(p,pts);fitName(n,nm);
@@ -238,6 +237,19 @@ function final(s,P){
      while(z>18&&(t.offsetHeight>F.clientHeight-16||t.scrollWidth>F.clientWidth-20)){z--;t.style.fontSize=z+'px'}}}
 }
 
+// Pantalla completa: F, Enter o doble clic la activan y desactivan; Esc también intenta alternarla
+// (los navegadores no dejan ENTRAR a pantalla completa con Esc: solo salir)
+function toggleFS(){
+  const d=document.documentElement;
+  try{
+    if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    else (d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d);
+  }catch(e){}
+}
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'||e.key==='f'||e.key==='F'||e.key==='Enter'){toggleFS()}
+});
+addEventListener('dblclick',toggleFS);
 function render(s){
   if(typeof s==='string')s=JSON.parse(s);
   // Tras una desconexión (el teléfono envía el estado cada 2 s) se toma el primer estado como punto de partida:
@@ -303,10 +315,18 @@ if(location.hash==='#demo'){            // vista previa en el navegador
   render({curtain:true});
 }else{
   // Modo navegador: el teléfono sirve esta página y manda el estado por WebSocket (misma red local, sin internet)
-  const note=$('net'),go=$('go');
-  const say=t=>{note.textContent=t;note.style.display=t?'flex':'none'};
+  const go=$('go');
+  // Avisos de conexión: se muestran en el cuadro del centro con la fuente del tablero; con puntos animados si es una espera
+  const reco=$('reco');let recoT=0,recoN=1,recoTxt='',recoDots=true;
+  const recoDraw=()=>{reco.innerHTML='<div>'+recoTxt+(recoDots?'<span>'+'.'.repeat(recoN)+'</span><span style="visibility:hidden">'+'.'.repeat(3-recoN)+'</span>':'')+'</div>'};
+  const recoShow=(on,txt,dots=true)=>{
+    clearInterval(recoT);recoT=0;
+    if(!on){reco.style.display='none';return}
+    recoTxt=txt;recoDots=dots;recoN=0;recoDraw();reco.style.display='flex';
+    if(dots)recoT=setInterval(()=>{recoN=recoN===3?0:recoN+1;recoDraw()},1000)
+  };
   if(location.protocol!=='http:'){
-    say('Abre la dirección que muestra la app en el teléfono (botón QR).');
+    recoShow(true,'Abre la dirección que muestra la app en el dispositivo anfitrión (botón QR).',false);
   }else{
     render({curtain:true});
     go.style.display='flex';          // un toque activa el audio y la pantalla completa
@@ -318,12 +338,12 @@ if(location.hash==='#demo'){            // vista previa en el navegador
     const conn=()=>{
       let ws;
       try{ws=new WebSocket('ws://'+location.host+'/ws')}catch(e){setTimeout(conn,2000);return}
-      ws.onopen=()=>say('');
+      ws.onopen=()=>recoShow(false);
       ws.onmessage=e=>{try{render(JSON.parse(e.data))}catch(x){console.log(x)}};
-      ws.onclose=()=>{say('Reconectando con el teléfono…');setTimeout(conn,1500)};
+      ws.onclose=()=>{recoShow(true,'Reconectando con dispositivo anfitrión');setTimeout(conn,1500)};
       ws.onerror=()=>{try{ws.close()}catch(e){}};
     };
-    say('Conectando con el teléfono…');
+    recoShow(true,'Conectando con dispositivo anfitrión');
     conn();
   }
 }
